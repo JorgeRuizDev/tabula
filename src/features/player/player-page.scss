@@ -9,6 +9,17 @@
     color: var(--ink);
 }
 
+// Beginner mode: the neck covers the tab, which goes on being drawn and played under it
+.main.beginner {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+
+    .score-area {
+        visibility: hidden;
+    }
+}
+
 .main.editing {
     position: fixed;
     inset: 0;

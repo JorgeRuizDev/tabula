@@ -5,6 +5,9 @@ import { expandCues } from "@/features/cues/cues.ts";
 import { clampSpeed, NORMAL_SPEED } from "../speed.ts";
 import { Listener } from "@/features/listen/listen-guide.ts";
 import { readAttacks, readFingering } from "@/features/strum/strum-score.ts";
+import { describe } from "@/features/listen/listen-marks.ts";
+import { buildLane } from "@/features/beginner/beginner-lane.ts";
+import { buildKaraoke } from "@/features/beginner/beginner-lyrics.ts";
 
 export const guideMethods = {
     updateSections(map) {
@@ -23,6 +26,22 @@ export const guideMethods = {
         if (this.saving) return;
         this.editor.change({ cues });
         this.showDraft();
+    },
+
+    // --- Beginner mode ---
+
+    /** What comes along the neck, for the track and the strokes in use */
+    beginnerLane() {
+        const track = this.api?.score?.tracks[this.selectedTrack];
+        if (!track) return { strings: 0, events: [], bars: [] };
+        const map = this.getBarMap();
+        // The lyrics are hidden with the switch of the score
+        const lyrics = this.setting.showLyrics === false ? [] : buildKaraoke(this.api.score.tracks, map);
+        return { ...buildLane(track, map, this.strumBook), lyrics };
+    },
+
+    beginnerMarkOf(key) {
+        return this.beginnerMarks.get(key);
     },
 
     // --- Strumming ---
@@ -87,8 +106,14 @@ export const guideMethods = {
                 return this.api.score.tracks.filter(({ index }) => mix[index]?.level);
             },
             pause: () => this.pause(),
-            onResult: (place, comparison) => this.listenMarks?.show(this.selectedTrack, place, comparison),
-            onClear: () => this.listenMarks?.clear(),
+            onResult: (place, comparison) => {
+                this.listenMarks?.show(this.selectedTrack, place, comparison);
+                this.beginnerMarks.set(place.key, describe(comparison));
+            },
+            onClear: () => {
+                this.listenMarks?.clear();
+                this.beginnerMarks.clear();
+            },
         });
     },
 
@@ -96,6 +121,7 @@ export const guideMethods = {
     listenToTrack() {
         this.listener?.restart();
         this.listenMarks?.clear();
+        this.beginnerMarks.clear();
     },
 
     async toggleListen() {

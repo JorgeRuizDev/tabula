@@ -83,6 +83,8 @@ test("CA-R71 replacing a score keeps the earlier one: undo, listen, download and
 });
 
 test("CA-R71 the history travels with the account, and survives a cut in the network", async ({ page }) => {
+    // Two profiles and a cut in the network, whose requests the client retries
+    test.slow();
     const cloud = new Cloud();
     await browserLibrary(page, true);
     await cloud.connect(page);

@@ -15,6 +15,10 @@ import { PlayerState, ScrollMode } from "./alpha-tab.js";
 
 /** Typing a speed changes it once, when the musician stops */
 const speedChange = new Throttle(1000);
+/** Room between the header and the cursor when the page follows it */
+const SCROLL_ROOM = 21;
+/** The editor has its own header, of a fixed size */
+const EDITOR_SCROLL_OFFSET = -70;
 
 export const playbackMethods = {
     toggleCountIn() {
@@ -62,6 +66,11 @@ export const playbackMethods = {
 
     stepLoopNote(edge, delta) {
         this.selection?.stepNote(edge, delta, this.transport.state !== "ready");
+    },
+
+    /** How far over the cursor alphaTab stops when it scrolls: the header of the song and some room */
+    scrollOffsetY() {
+        return this.editing ? EDITOR_SCROLL_OFFSET : -(this.shownSongHeaderHeight + SCROLL_ROOM);
     },
 
     /** Start again from where the cursor is: every cue can come again. */
@@ -399,6 +408,17 @@ export const playbackWatch = {
         if (!this.api) return;
         this.applyLevels();
         this.savePracticeValue("enableMetronome", isOn);
+    },
+    shownSongHeaderHeight() {
+        if (!this.api) return;
+        // Following the cursor, the page stops with it under the header, not behind it (#31)
+        this.api.settings.player.scrollOffsetY = this.scrollOffsetY();
+        this.api.updateSettings();
+    },
+    isBeginner(isOn) {
+        this.compactSongHeader = isOn;
+        if (!this.api) return;
+        this.savePracticeValue("beginner", isOn);
     },
     isLooping(isOn) {
         if (!this.api) return;

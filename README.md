@@ -65,6 +65,7 @@ Tabula is a static site built by [Vite](https://vite.dev). [Deno](https://deno.c
 ```sh
 deno task install-deps   # once, and when package.json changes
 deno task dev            # development server with hot reload
+deno task wt             # every git worktree at http://<worktree>.localhost:5170, listed at http://localhost:5170
 deno task build          # the site, in dist/
 deno task preview        # dist/ served as a CDN would
 deno task budget         # what each page downloads to open, against its limit
