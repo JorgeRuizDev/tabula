@@ -4,6 +4,8 @@
         "install-deps": "deno install",
         // Development server with hot reload
         "dev": "deno run -A npm:vite",
+        // Every worktree on one port: http://<worktree>.localhost:5170, its server started on the first visit
+        "wt": "deno run -A tools/worktree-gateway.ts",
         "build": "deno run -A npm:vite build",
         // The build served as a CDN would serve it
         "preview": "deno run -A npm:vite preview",

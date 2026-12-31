@@ -35,11 +35,17 @@ The visual design (color tokens, type, icons and components) is `specs/11-visual
 
 # Dev server
 
-**Always use `http://localhost:<port>`**, never `127.0.0.1` or the LAN IP. Each origin has its own IndexedDB: at another address the user's library shows up empty or a tab fails to load, and it looks like a bug when it isn't. Give the user URLs with `localhost`.
+**Always use `http://localhost:<port>`** (or a `*.localhost` name of the gateway below), never `127.0.0.1` or the LAN IP. Each origin has its own IndexedDB: at another address the user's library shows up empty or a tab fails to load, and it looks like a bug when it isn't. Give the user URLs with `localhost`.
 
-- Main checkout: `deno task dev` → `http://localhost:5173`.
-- Each worktree gets its own fixed port so they don't clash: `deno task dev --port <port> --strictPort`. Tell the user which port belongs to which branch.
-- For a server the user will use, start it in the background and outside the browser pane, because the pane can stop it. Check that it answers before saying it's ready.
+- Main checkout: `deno task dev` → `http://localhost:5173`, with the user's real library.
+- Worktrees: **use the gateway, not a port of your own**. `deno task wt` (`tools/worktree-gateway.ts`) serves every worktree on one fixed port:
+  - `http://localhost:5170` lists the worktrees, their branch and whether their server runs, with Stop and Log.
+  - `http://<worktree>.localhost:5170` is that worktree. `<worktree>` is its folder under `.claude/worktrees`, in lower case. The first visit starts its Vite on a hidden internal port and shows a "Starting…" page; a cold start takes 20–30 s. A server with no open tab stops after 30 minutes.
+  - Check whether it runs with `http://localhost:5170/__gateway/status` (JSON). If it doesn't, start it from the main checkout, in the background and outside the browser pane. Starting it twice only says that it's already running.
+  - Each subdomain is its own origin with its own library, empty at first: import a song from `tests/e2e/fixtures`. A branch that changes the database never touches the user's real library.
+  - It's shared by every session: don't stop it, or a worktree's server in it, while another session may be using it.
+- **When you mention a worktree to the user, always give its gateway URL**, `http://<worktree>.localhost:5170`, never a bare port. Give it also when you hand over a branch for testing, even if the gateway isn't running yet (then say to run `deno task wt`).
+- For any other server the user will use, start it in the background and outside the browser pane, because the pane can stop it. Check that it answers before saying it's ready.
 - **After a build, restart the server that serves `dist`** (`deno task preview`). Otherwise it keeps serving the old `index.html` and you get "Expected a JavaScript module… MIME type text/html".
 - Stop **only the servers you started**, by their task or process id. If others are running, say so and don't kill them without permission.
 - The browser pane is a different profile, so the library is empty there. Import a file from `tests/e2e/fixtures` or from the test songs.
@@ -74,7 +80,7 @@ The visual design (color tokens, type, icons and components) is `specs/11-visual
 # Worktrees
 
 - Parallel sessions work in `.claude/worktrees/<name>`. **The shell's working directory goes back to the main checkout** between commands: use absolute paths, or start each command with `cd <worktree>`. Check where you are with `git rev-parse --show-toplevel` before editing or committing.
-- Vite serves the folder live, including what other sessions haven't committed. When testing, be sure which worktree the server comes from.
+- Vite serves the folder live, including what other sessions haven't committed. When testing, be sure which worktree the server comes from: through the gateway, the subdomain says it.
 - `vite.config.ts` allows `node_modules` resolved through `realpath`. If a worktree has no `node_modules` of its own, run `deno task install-deps` in it instead of serving files from another checkout (that ends in a 403).
 
 # The user's files
