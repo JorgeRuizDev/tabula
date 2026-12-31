@@ -31,6 +31,8 @@ They live in `specs/` and use IDs: requirements `R..`/`N..` (`03-requisitos.md`)
 
 Before building a screen that already has a spec (the editor, for example, in `02b-editor-y-atajos.md`), read it and follow it.
 
+The visual design (color tokens, type, icons and components) is `specs/11-visual-design.html`. See "Visual changes".
+
 # Dev server
 
 **Always use `http://localhost:<port>`**, never `127.0.0.1` or the LAN IP. Each origin has its own IndexedDB: at another address the user's library shows up empty or a tab fails to load, and it looks like a bug when it isn't. Give the user URLs with `localhost`.
@@ -54,6 +56,8 @@ Before building a screen that already has a spec (the editor, for example, in `0
 
 # Visual changes
 
+- **Design system**: `specs/11-visual-design.html` is a static component catalog (color tokens, type, spacing, icons, buttons, fields, dialogs, the rehearsal bar, marks on the score), with a light/dark switch. Open it straight from the disk. Read it before a visual change and reuse its tokens and components.
+- Its styles are **copies** of the app's, and each block names the file it comes from. When you change a token, a size or a component pattern, update the catalog in the same branch. The code is the source of truth. Archivo is embedded in base64 and the icons are a sprite of `src/app/icon.ts`: a new icon needs its symbol added there too. Bravura only shows when the page is served, because browsers don't load fonts from `file://`.
 - **Propose before changing.** For UI, start with a mock or 2–3 options (a separate prototype or an image) and wait for the user to choose. If the user says "don't make changes", don't touch the code.
 - Check screenshots in both dark and light. If you send an image and the user says they can't see it, publish it as an artifact or open it in the browser pane.
 - Product constraint: the user plays with a guitar in their hands. Practice controls are one click away, with no nested menus. Mobile is handled separately.
