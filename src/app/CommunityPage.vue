@@ -60,8 +60,7 @@ const cite = (id: string) => sources.findIndex((source) => source.id === id) + 1
             <ul>
                 <li>
                     <strong>Soundslice</strong> had the same player, Guitar Pro import and YouTube sync, with public channels to share them. Music publishers reported more and more
-                    copyright violations, and in July 2025 it closed its community, keeping each user's work private<sup><a :href="`#source-${cite('soundslice')}`">{{
-                        cite("soundslice") }}</a></sup>.
+                    copyright violations, and in July 2025 it closed its community, keeping each user's work private<sup><a :href="`#source-${cite('soundslice')}`">{{ cite("soundslice") }}</a></sup>.
                 </li>
                 <li>
                     <strong>Songsterr</strong> can offer a searchable catalog because its content is licensed from music publishers, who get a percentage of its revenue as
