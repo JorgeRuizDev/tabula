@@ -1,0 +1,2 @@
+# Text files keep LF on every system, as deno fmt expects; Git detects the binaries
+* text=auto eol=lf

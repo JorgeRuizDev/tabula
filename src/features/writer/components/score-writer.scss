@@ -1,0 +1,91 @@
+// The writer over the score: its sticky head, the notices under it and the cursor drawn over the score
+.score-writer {
+    --palette-bottom: calc(var(--bar-height, 84px) + 12px);
+    /* Its parts go in the page itself, so the top block can stay in view over the whole score */
+    display: contents;
+}
+/* The head and the note bar stay on top of the score, apart from the player at the bottom */
+.writer-top {
+    /* The left side stays free for the favorites, from the top down to the rehearsal bar */
+    margin-left: 52px;
+    position: sticky;
+    top: var(--writer-top, 0px);
+    z-index: 15;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+}
+.banner {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin: 8px 16px 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--raised);
+    font-size: 0.9rem;
+    &.warn {
+        border-left: 4px solid #d9a441;
+    }
+    .buttons {
+        display: flex;
+        gap: 6px;
+    }
+}
+.problems {
+    margin: 8px 16px 0;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--raised);
+    border-left: 4px solid #d9a441;
+    font-size: 0.9rem;
+    ul {
+        list-style: none;
+        margin: 6px 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    li {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    .hint {
+        margin: 0;
+        color: var(--muted);
+    }
+}
+.link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--ink);
+    text-decoration: underline;
+}
+.writer-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    .cell {
+        position: absolute;
+        border: 2px solid #1f8fff;
+        border-radius: 4px;
+        background: rgb(31 143 255 / 14%);
+        scroll-margin: 140px 40px;
+    }
+    .selected {
+        position: absolute;
+        background: rgb(31 143 255 / 16%);
+    }
+    .scale {
+        position: absolute;
+        padding: 2px;
+        border-radius: 4px;
+        background: rgb(255 255 255 / 85%);
+        color: #141414;
+    }
+}

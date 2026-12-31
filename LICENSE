@@ -1,0 +1,100 @@
+Tabula License
+
+Copyright (c) 2026 jorgeruizdev. All rights reserved.
+
+This license lets you read, study, change and run Tabula for yourself. It does
+not let you publish, share or sell Tabula, or a project made from it, without
+written permission.
+
+1. Definitions
+
+   "Software" means the source code, the binaries, the documentation and the
+   other files in this repository, except the third-party works listed in
+   THIRD_PARTY_NOTICES.md, which keep their own licenses.
+
+   "Licensor" means jorgeruizdev, the copyright holder.
+
+   "You" means the person who accepts this license. If you act for an
+   organization, "You" means only you, not the organization.
+
+   "Modification" means any change to the Software, any work that includes the
+   Software or a substantial part of it, and any work derived from it.
+
+   "Personal Installation" means a copy of the Software, changed or not, that
+   runs on devices You own or control, and that only You use.
+
+2. What You may do
+
+   Subject to the conditions of this license, the Licensor grants You a
+   non-exclusive, non-transferable, non-sublicensable, revocable, royalty-free
+   license to:
+
+   a. read and study the source code of the Software;
+   b. make Modifications for Your own personal, non-commercial use;
+   c. build and run the Software and Your Modifications in a Personal
+      Installation;
+   d. fork the repository on GitHub, as GitHub's Terms of Service allow, to
+      make Modifications and to propose them to the original project; and
+   e. submit Modifications to the original project, as described in section 4.
+
+3. What You may not do
+
+   Without the prior written permission of the Licensor, You may not:
+
+   a. distribute, publish, sublicense, sell, rent or lend the Software or any
+      Modification, in source or binary form, except as section 2.d allows;
+   b. publish or maintain a project, application, service or package that is
+      based on the Software or on a Modification, whether or not it has a
+      different name;
+   c. let anyone other than You use the Software or a Modification, including
+      by hosting it as a website, web application or online service;
+   d. use the Software or a Modification for any commercial purpose, including
+      selling it, charging for access to it, offering it as part of a paid
+      product or service, or using it to earn advertising revenue; or
+   e. remove or change this license, the copyright notice, or the notices of
+      third-party works.
+
+   A fork on GitHub that section 2.d allows must keep this license, must not
+   be offered to others as an alternative to the original project, and must
+   not be used to distribute builds of the Software.
+
+4. Contributions
+
+   You are free to choose whether to send a contribution (a pull request, a
+   patch, or any other change) to the original project. If You do, You
+   confirm that You have the right to send it, and You grant the Licensor a
+   perpetual, worldwide, non-exclusive, royalty-free, irrevocable license to
+   use, change, distribute and sublicense it, under any license, as part of
+   the Software or otherwise. The Licensor does not have to accept it.
+
+5. Third-party works
+
+   The works listed in THIRD_PARTY_NOTICES.md are not covered by this
+   license. Each one keeps its own license, which governs how You may use
+   that work.
+
+6. Termination
+
+   If You break any condition of this license, Your rights under it end at
+   once, without notice. You must then stop using the Software and any
+   Modification and delete every copy You have. The Licensor may also give
+   You back Your rights in writing.
+
+7. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+8. Limitation of liability
+
+   IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
+
+9. Permissions
+
+   To ask for any permission this license does not grant, such as
+   redistribution, a derived project or commercial use, contact the Licensor
+   through the original repository.

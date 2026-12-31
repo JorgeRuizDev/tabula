@@ -1,0 +1,140 @@
+import { expect, test } from "./fixtures.ts";
+import { extendLoopTo, findTabId, openTab } from "./helpers.ts";
+import { readFile } from "node:fs/promises";
+
+test("R41 · inspect a dropped score before adding it to the library", async ({ page }) => {
+    const bytes = [...await readFile("tests/e2e/fixtures/backing.gp")];
+    const drop = () =>
+        page.evaluate((data) => {
+            const files = new DataTransfer();
+            files.items.add(new File([new Uint8Array(data)], "study.gp"));
+            window.dispatchEvent(new DragEvent("drop", { dataTransfer: files, cancelable: true }));
+        }, bytes);
+    const preview = page.getByRole("dialog", { name: "Review import" });
+    await page.goto("/");
+    await drop();
+    await expect(preview).toContainText("22 bars · 22 played · 3 tracks");
+    await preview.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.locator(".tab-drop-zone")).toBeHidden();
+    await expect(page).toHaveURL("/");
+    await drop();
+    await preview.getByRole("button", { name: "Add to library" }).click();
+    await page.waitForURL(/\/tab\/[\w-]+$/);
+    await expect.poll(() => page.evaluate(() => window.api?.score?.tracks.length)).toBe(3);
+    // The address takes the name of the song once it opens
+    const url = page.url().replace(/(\/tab\/[^/]+).*$/, "$1");
+    await page.goto(url + "/edit/tab-file");
+    const file = page.locator('input[type="file"]').last();
+    const upload = page.getByRole("button", { name: "Upload", exact: true });
+    await file.setInputFiles("tests/e2e/fixtures/empty-bass.gp");
+    await upload.click();
+    await page.getByRole("dialog", { name: "Review replacement" }).getByRole("button", { name: "Cancel" }).click();
+    await expect(upload).toBeEnabled();
+    await expect(page).toHaveURL(url + "/edit/tab-file");
+    await upload.click();
+    await page.getByRole("button", { name: "Replace score" }).click();
+    await page.waitForURL(url);
+    await expect.poll(() => page.evaluate(() => window.api?.score?.tracks.length)).toBe(1);
+});
+
+test("review, reset and import an edited score", async ({ page }) => {
+    await page.goto("/new-tab");
+    await page.locator('input[type="file"]').setInputFiles("tests/e2e/fixtures/backing.gp");
+    await page.getByRole("button", { name: "Import", exact: true }).click();
+    const review = page.getByRole("dialog", { name: "Review import" });
+    await expect(review.locator(".at-surface")).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 780 });
+    await expect(review.getByText("Bars 1–2")).toBeVisible();
+    await review.getByRole("button", { name: "Next bar" }).click();
+    await expect(review.getByRole("heading", { name: "Bar 2" })).toBeVisible();
+    await review.getByRole("button", { name: "Previous bar" }).click();
+    await review.getByLabel("Title").fill("Draft");
+    await review.getByRole("button", { name: "Reset edits" }).click();
+    await expect(review.getByLabel("Title")).toHaveValue("backing.gp");
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await review.getByLabel("Title").fill("Revised score");
+    await review.getByLabel("Artist").fill("New artist");
+    await review.getByLabel("Track name").fill("Guitar");
+    await review.getByLabel("Initial tempo").fill("95");
+    await review.locator(".notes input:enabled").first().fill("9");
+    await review.getByRole("button", { name: "Add to library" }).click();
+    await page.waitForFunction(() => window.api?.score);
+    const edited = await page.evaluate(() => {
+        const score = window.api.score!;
+        const track = score.tracks[0];
+        return [score.title, score.artist, score.tempo, track.name, track.staves[0].bars[0].voices[0].beats[0].notes[0].fret];
+    });
+    expect(edited).toEqual(["Revised score", "New artist", 95, "Guitar", 9]);
+});
+
+test("M · notation, instruments, written repeats and rehearsal loop", async ({ page }) => {
+    const id = findTabId("Estudio multipista");
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openTab(page, "synth", id);
+    const view = page.getByRole("button", { name: "Settings", exact: true });
+    const dialog = page.getByRole("dialog", { name: "Settings" });
+    const chooseTrack = async (index: number) => {
+        await page.locator(".track-selector .button").click();
+        await page.locator(".track-list .track .name").nth(index + 1).click();
+        await view.click();
+    };
+    await page.evaluate(() => window.api.tickPosition = 4 * 3840 + 960);
+    await view.click();
+    await expect(dialog).toContainText("Electric Guitar (clean)");
+    await dialog.getByText("Written playback order").click();
+    await expect(dialog).toContainText("1 → 2 → 3 → 1 → 2 → 4 → 5");
+    await dialog.getByLabel("Notation").selectOption("score");
+    await dialog.getByLabel("Notation").selectOption("tab");
+    await dialog.getByLabel("Bars per line").selectOption("4");
+    await dialog.getByRole("button", { name: "Close" }).click();
+    expect(await page.evaluate(() => window.api.tickPosition)).toBe(4 * 3840 + 960);
+    await chooseTrack(3);
+    await dialog.getByText("Drum legend").click();
+    await expect(dialog).toContainText("MIDI 38");
+    await page.keyboard.press("Escape");
+    await chooseTrack(4);
+    await dialog.getByLabel("Keyboard staves").selectOption("1");
+    await dialog.getByLabel("Keyboard staves").selectOption("2");
+    await page.setViewportSize({ width: 512, height: 384 });
+    await dialog.getByLabel("Zoom").selectOption("2");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("l");
+    await expect.poll(() => page.evaluate(() => window.api.tickCache!.masterBars.length)).toBe(24);
+    await page.keyboard.press("l");
+    await expect.poll(() => page.evaluate(() => window.api.tickCache!.masterBars.length)).toBe(26);
+    await page.reload();
+    await page.waitForFunction(() => window.api?.player?.isReadyForPlayback);
+    await view.click();
+    await expect(dialog.getByLabel("Zoom")).toHaveValue("2");
+});
+
+test("M · rehearse the bridge at 75% and switch tracks while playing", async ({ page }) => {
+    const id = findTabId("Estudio multipista");
+    await openTab(page, "synth", id);
+    await page.getByRole("button", { name: "Puente", exact: true }).click();
+    await page.locator(".track-selector .button").click();
+    const bass = page.getByRole("group", { name: "Bajo", exact: true });
+    await bass.locator(".solo").click();
+    await expect(bass.locator(".solo")).toHaveClass(/active/);
+    await bass.locator(".solo").click();
+    await page.locator(".track-selector .button").click();
+    await page.getByRole("button", { name: "Loop", exact: true }).click();
+    await extendLoopTo(page, 10);
+    await page.locator("#speed").fill("75");
+    await page.locator("#speed").press("Enter");
+    await page.getByRole("button", { name: "Metronome", exact: true }).click();
+    await page.getByRole("button", { name: "Count in", exact: true }).click();
+    const range = await page.evaluate(() => window.api.playbackRange!);
+    expect(range.startTick).toBe(8 * 3840);
+    expect(range.endTick).toBe(10 * 3840 - 1);
+    await page.keyboard.press("Space");
+    await expect(page.locator(".count-in-display")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.api.playerState)).toBe(1);
+    await page.locator(".track-selector .button").click();
+    await bass.locator(".name").click();
+    expect(await page.evaluate(() => window.api.playbackRange)).toEqual(range);
+    expect(await page.evaluate(() => window.api.playerState)).toBe(1);
+    await page.keyboard.press("Space");
+    await page.reload();
+    await expect(page.locator(".track-selector .button")).toContainText("Bajo");
+});

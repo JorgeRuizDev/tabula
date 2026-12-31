@@ -1,0 +1,30 @@
+// A button of the writing bar or of the favorites: an icon, and its name when there is room
+@mixin tool-button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 30px;
+    height: 32px;
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    &:hover {
+        background: var(--raised);
+    }
+    &[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--surface);
+    }
+    &.unavailable {
+        opacity: 0.45;
+    }
+    .tx {
+        font-size: 0.76rem;
+    }
+}

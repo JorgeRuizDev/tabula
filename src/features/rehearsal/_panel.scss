@@ -1,0 +1,109 @@
+// Shared by the panels of the bar and by Settings: a setting under the other
+section {
+    padding: 16px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font-size: 1.1rem;
+}
+
+p {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+.field,
+.level {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+
+    .form-control {
+        width: 84px;
+    }
+    .form-select {
+        width: 58%;
+    }
+}
+
+.level {
+    margin: 14px 0 6px;
+}
+
+.label {
+    margin-bottom: 6px;
+}
+
+input[type="range"] {
+    width: 100%;
+    height: 28px;
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+
+    button {
+        flex: 1 0 28%;
+        min-height: 42px;
+        border: 1px solid var(--edge);
+        border-radius: 3px;
+        background: transparent;
+        color: var(--ink);
+
+        &:hover:not(:disabled) {
+            background: var(--raised);
+        }
+        &[aria-pressed="true"] {
+            background: var(--accent);
+            color: var(--on-accent);
+        }
+        &:disabled {
+            opacity: .5;
+        }
+    }
+}
+
+.switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    margin: 14px 0 2px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 0;
+    background: var(--raised);
+    color: var(--ink);
+    font-weight: 600;
+
+    span {
+        font-weight: 400;
+    }
+    &[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+    &:disabled {
+        opacity: .5;
+    }
+}
+
+header + .switch,
+.switch + .switch {
+    margin-top: 0;
+}
+
+.switch + .field {
+    margin-top: 14px;
+}

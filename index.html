@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Tabula</title>
+        <meta name="description" content="Learn songs from their tabs: play, loop, slow down and listen to yourself, also offline." />
+        <meta name="theme-color" content="#17191f" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    </head>
+    <body>
+        <div id="app"></div>
+        <!-- The host of the site may add the optional sync without a new build: see src/vite-env.d.ts -->
+        <script>
+        try {
+            window.supabase = JSON.parse(document.getElementById("app-config")?.textContent ?? "{}").supabase;
+        } catch {
+            window.supabase = undefined;
+        }
+        </script>
+        <script type="module" src="/src/app/main.ts"></script>
+    </body>
+</html>

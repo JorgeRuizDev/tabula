@@ -1,0 +1,344 @@
+// The app's styles: Bootstrap with Tabula's colors, then the layers drawn over the score.
+@import "vars";
+// Only the parts of Bootstrap that the pages use. Not here, because nothing uses them: modal (the app
+// has <dialog> and its own shades), nav, navbar, card, accordion, breadcrumb, pagination, progress,
+// toasts, tooltip, popover, carousel, spinners, offcanvas, placeholders, tables and images.
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/forms";
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/transitions";
+@import "bootstrap/scss/dropdown";
+@import "bootstrap/scss/button-group";
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/list-group";
+@import "bootstrap/scss/close";
+@import "bootstrap/scss/helpers";
+@import "bootstrap/scss/utilities/api";
+
+// The icons of app/icon.ts: as tall as the text and of one width, so that they line up
+.svg-inline--fa {
+    box-sizing: content-box;
+    display: inline-block;
+    width: 1.25em;
+    height: 1em;
+    overflow: visible;
+    vertical-align: -0.125em;
+}
+
+// The loop chosen on the score: see features/player/selection.ts
+.loop-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1001;
+    pointer-events: none;
+}
+
+.cue-marks {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.bar-marks {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 999;
+}
+
+/* Parts that can be measured in a recording: filled when chosen, dashed when not */
+.bar-mark {
+    position: absolute;
+    border: 1px dashed rgba(120, 130, 140, 0.8);
+
+    &.chosen {
+        border: 1px solid rgba(46, 160, 110, 0.9);
+        background: rgba(46, 160, 110, 0.14);
+    }
+
+    &.focus {
+        border-width: 2px;
+        background: rgba(217, 164, 65, 0.22);
+        border-color: #d9a441;
+    }
+
+    span {
+        position: absolute;
+        top: -18px;
+        left: -1px;
+        padding: 0 6px;
+        background: rgba(50, 57, 62, 0.9);
+        color: white;
+        font-size: 12px;
+        line-height: 18px;
+        white-space: nowrap;
+    }
+}
+
+.cue-mark {
+    position: absolute;
+    max-width: 180px;
+    overflow: hidden;
+    padding: 0 6px;
+    border-left: 3px solid #d9a441;
+    background: rgba(50, 57, 62, 0.9);
+    color: white;
+    font-size: 12px;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.listen-marks {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+// Under its note, in as many lines as it needs, so that the next one has room
+.listen-mark {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    width: min-content;
+    transform: translateX(-50%);
+    padding: 1px 3px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 11px;
+    text-align: center;
+    // The score breaks its words anywhere
+    word-break: normal;
+    overflow-wrap: normal;
+
+    &[hidden] {
+        display: none;
+    }
+    &.good {
+        background: #dff3ea;
+        color: #14523a;
+    }
+    &.off {
+        background: #ffe3b0;
+        color: #5b3a00;
+    }
+    &.missed {
+        background: #ffd3cc;
+        color: #7a1608;
+    }
+    &.none {
+        background: #e4e6e8;
+        color: #474d52;
+    }
+}
+
+// The marks can be pointed at, the rest of their layer cannot
+.listen-mark {
+    pointer-events: auto;
+    cursor: help;
+}
+
+// Over a mark: where its attack fell, its pitch and how it sounded
+.listen-card {
+    position: fixed;
+    z-index: 1100;
+    width: 264px;
+    padding: 10px 12px;
+    border: 1px solid #3a3f44;
+    border-radius: 6px;
+    background: #1b1d1f;
+    color: #eceeef;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+    font-size: 12px;
+    line-height: 1.35;
+    pointer-events: none;
+
+    &[hidden] {
+        display: none;
+    }
+    .card-body {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .card-title {
+        font-size: 13px;
+    }
+    .card-label {
+        margin-top: 4px;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: #9aa1a7;
+    }
+    .card-row {
+        display: flex;
+        flex-direction: column;
+    }
+    .card-text,
+    .card-note {
+        margin: 0;
+        color: #c9cdd1;
+    }
+    svg {
+        display: block;
+        overflow: visible;
+    }
+    .axis,
+    .grid {
+        stroke: #3a3f44;
+        stroke-width: 1;
+    }
+    .grid.zero {
+        stroke: #5a6066;
+    }
+    .zero {
+        stroke: #8a9096;
+        stroke-width: 1;
+    }
+    .band {
+        fill: rgba(74, 185, 134, .28);
+    }
+    .dot.good {
+        fill: #57c99a;
+    }
+    .dot.off {
+        fill: #f0a83a;
+    }
+    polyline {
+        fill: none;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+    }
+    .written {
+        stroke: #8a9096;
+        stroke-width: 2;
+        stroke-dasharray: 4 3;
+    }
+    .played {
+        stroke: #f0645a;
+        stroke-width: 2.5;
+    }
+    .length {
+        stroke-width: 3;
+    }
+    .card-legend {
+        display: flex;
+        gap: 12px;
+        color: #9aa1a7;
+        font-size: 11px;
+
+        .written::before,
+        .played::before {
+            content: "";
+            display: inline-block;
+            width: 14px;
+            height: 0;
+            margin-right: 4px;
+            vertical-align: middle;
+            border-top: 2px dashed #8a9096;
+        }
+        .played::before {
+            border-top: 2.5px solid #f0645a;
+        }
+    }
+    .card-lines {
+        margin: 4px 0 0;
+        padding: 0;
+        list-style: none;
+
+        .off {
+            color: #f6c27a;
+        }
+        .good {
+            color: #8fe0bd;
+        }
+    }
+}
+
+.loop-single {
+    position: absolute;
+    display: none;
+
+    &.active {
+        display: block;
+    }
+}
+
+$loop-edge: #7cb9ff;
+$loop-cross: #e05252;
+
+/* A thin bar on each end, grabbed to move that end by notes */
+.loop-edge {
+    position: absolute;
+    display: none;
+    width: 5px;
+    border-radius: 2px;
+    background: $loop-edge;
+    cursor: ew-resize;
+    pointer-events: auto;
+
+    &.active {
+        display: block;
+    }
+}
+
+body.is-moving-loop {
+    cursor: ew-resize !important;
+}
+
+/* The round cross over the last bar, which takes the loop away */
+.loop-cross {
+    position: absolute;
+    z-index: 1002;
+    display: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: $loop-cross;
+    color: white;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+    font: bold 15px/1 sans-serif;
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+
+    &::after {
+        content: "\00d7";
+    }
+
+    &:hover {
+        background: darken($loop-cross, 8%);
+    }
+
+    &.active {
+        display: grid;
+    }
+}
+
+/* What alphaTab highlights: the loop and the notes under the cursor */
+.at-highlight * {
+    fill: #0078ff;
+    stroke: #0078ff;
+}
+
+@import "interface";
+@import "rehearsal";

@@ -1,0 +1,163 @@
+// Shared by the buttons and the numbers of the bar
+.control {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    height: var(--row-height);
+    border-left: 1px solid var(--line);
+
+    &.active {
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+}
+
+button {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #8cc9ff;
+    outline-offset: -3px;
+}
+
+.button {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: var(--button-width);
+    padding: 0 6px;
+    font-size: .8rem;
+    line-height: 1.15;
+    white-space: nowrap;
+
+    &:hover,
+    &.expanded {
+        background: var(--raised);
+    }
+    &.active {
+        background: var(--accent);
+        color: var(--on-accent);
+    }
+    &.active:hover {
+        background: #bfe3d4;
+    }
+    &.disabled {
+        color: var(--muted);
+    }
+    &.primary {
+        min-width: 72px;
+        background: var(--play);
+        color: white;
+    }
+    &.primary:hover {
+        background: #e4432f;
+    }
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.icon {
+    width: 20px;
+    height: 18px;
+}
+
+.value {
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.caption {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: .8rem;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// On top of its control, so that it is clear which one it opens
+.configure {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 28px;
+    height: var(--tab-height);
+    padding: 0 4px;
+    background: var(--raised);
+    white-space: nowrap;
+
+    &:hover,
+    &.expanded {
+        background: var(--edge);
+    }
+    .active > & {
+        background: #8cc2aa;
+        color: var(--on-accent);
+    }
+}
+
+// The same strip in the controls without a second button
+.cap {
+    display: grid;
+    align-self: stretch;
+    flex: none;
+    place-items: center;
+    height: var(--tab-height);
+    margin: 0 -6px;
+    background: var(--raised);
+
+    .button:hover > & {
+        background: var(--edge);
+    }
+    .button.active > & {
+        background: #8cc2aa;
+    }
+    & + .top {
+        margin-top: auto;
+    }
+    & ~ .caption {
+        margin-bottom: auto;
+    }
+}
+
+.arrow {
+    width: 0;
+    height: 0;
+    border: solid transparent;
+    border-width: 0 5px 6px;
+    border-bottom-color: currentColor;
+
+    .expanded > &,
+    .expanded .cap > &,
+    .expanded .top > & {
+        border-width: 6px 5px 0;
+        border-top-color: currentColor;
+    }
+}
+
+// Only over what the pointer or the keyboard is on
+.control:has(:focus-visible) :deep(.help) {
+    display: block;
+}
+
+@media (hover: hover) {
+    .control:hover :deep(.help) {
+        display: block;
+    }
+}

@@ -1,0 +1,51 @@
+// Tasks of Tabula. The app is a static site built by Vite; Deno runs the tools and the tests.
+{
+    "tasks": {
+        "install-deps": "deno install",
+        // Development server with hot reload
+        "dev": "deno run -A npm:vite",
+        "build": "deno run -A npm:vite build",
+        // The build served as a CDN would serve it
+        "preview": "deno run -A npm:vite preview",
+        // What each page of the build downloads to open, and whether it fits the budget
+        "budget": "deno run -A tools/bundle-report.ts dist --budget",
+        "test": "deno test --allow-all tests/unit crates",
+        "e2e": "deno run -A npm:@playwright/test test --project=chromium",
+        "e2e-all": "deno run -A npm:@playwright/test test",
+        // Build, unit tests and e2e, in parallel where they can be
+        "verify": "deno run --allow-all tools/verify.ts",
+        "fmt": "deno fmt && deno lint --fix",
+        // Types of the app and its browser tests (vue-tsc), of the tests and tools (Deno)
+        "types": "deno run -A npm:vue-tsc --noEmit -p tsconfig.json && deno check tests/unit crates",
+        // No source file over 1000 lines
+        "size": "deno run --allow-read tools/check-size.ts",
+        "check": "deno fmt --check && deno lint && deno task types && deno task size"
+    },
+
+    // The packages come from package.json; @/ is src/, as in Vite
+    "imports": { "@/": "./src/" },
+    "nodeModulesDir": "manual",
+    "lock": false,
+    "unstable": ["fmt-component"],
+
+    "exclude": ["dist", "private", "data", "public/font", "public/soundfont", "crates/*/target", ".claude"],
+
+    "fmt": {
+        // The documents keep the layout they were written with: their tables are read as text too
+        "exclude": ["specs", "**/*.md"],
+        "indentWidth": 4,
+        "lineWidth": 200,
+        "semiColons": true,
+        "singleQuote": false
+    },
+
+    "lint": {
+        // Vite and vue-tsc check the app and its browser tests
+        "exclude": ["src", "tests/e2e", "tools", "vite.config.ts", "playwright.config.ts"],
+        "plugins": ["jsr:@aireone/deno-lint-curly@0.2.0"],
+        "rules": {
+            "tags": ["recommended"],
+            "exclude": ["prefer-const", "no-process-global", "require-await", "no-unused-vars"]
+        }
+    }
+}

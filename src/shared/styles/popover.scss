@@ -1,0 +1,25 @@
+// The panels that open over the score next to a bar: the cue of the bar, the mark of the sync.
+
+@mixin score-popover($width) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translateX(-50%);
+    width: $width;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+    font-size: 0.9rem;
+
+    .pop-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+}

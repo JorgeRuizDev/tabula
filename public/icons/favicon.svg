@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <title>Tabula</title>
+    <!-- The mark for a tab of the browser: the pick and one string only, heavy enough for 16 px -->
+    <rect width="512" height="512" rx="112" fill="#22252d" />
+    <path fill="none" stroke="#f3f0ea" stroke-width="28" stroke-linejoin="miter" d="M256 52C366 52 452 88 452 180C452 272 336 390 256 486C176 390 60 272 60 180C60 88 146 52 256 52Z" />
+    <path fill="none" stroke="#f3f0ea" stroke-width="30" stroke-linecap="round" d="M136 224H376" />
+    <rect x="232" y="176" width="96" height="96" rx="28" fill="#d2301c" />
+</svg>

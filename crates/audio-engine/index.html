@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Guitarra DI · Tabula</title>
+        <link rel="icon" href="data:,">
+        <style>
+        * {
+            box-sizing: border-box;
+        }
+        :root {
+            color-scheme: dark;
+            --base: #111416;
+            --panel: #1b2022;
+            --line: #343c3e;
+            --accent: #ffb36b;
+            --green: #99e3be;
+            --muted: #a2afb0;
+        }
+        body {
+            background: var(--base);
+            color: #f3f5f2;
+            font: 15px/1.45 system-ui,sans-serif;
+            margin: 0;
+        }
+        main {
+            width: min(1080px,94%);
+            margin: 0 auto;
+            padding: 24px 0;
+        }
+        header,
+        .row,
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        header {
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 18px;
+        }
+        .brand {
+            font-size: 20px;
+            letter-spacing: -.7px;
+            font-weight: 750;
+        }
+        .brand span {
+            color: var(--accent);
+        }
+        small,
+        p,
+        .meta {
+            color: var(--muted);
+            font-size: 14px;
+        }
+        p {
+            margin: 4px 0 16px;
+        }
+        .meta,
+        output,
+        .numbers,
+        #note {
+            font: 13px ui-monospace,Consolas,monospace;
+        }
+        #note {
+            color: var(--accent);
+            font-size: 15px;
+        }
+        h1 {
+            font-size: clamp(25px,4vw,36px);
+            letter-spacing: -1.3px;
+            margin: 20px 0 0;
+        }
+        h2 {
+            font-size: 17px;
+            font-weight: 600;
+            letter-spacing: -.3px;
+            margin: 0;
+        }
+        button,
+        select,
+        .file {
+            font: inherit;
+            cursor: pointer;
+            background: #272e31;
+            color: inherit;
+            border: 1px solid #40494b;
+            border-radius: 8px;
+            padding: 9px 14px;
+        }
+        button:disabled {
+            opacity: .5;
+            cursor: default;
+        }
+        button:hover:enabled,
+        .file:hover,
+        select:hover {
+            border-color: var(--accent);
+        }
+        :focus-visible,
+        .file:focus-within {
+            outline: 2px solid var(--green);
+            outline-offset: 3px;
+        }
+        #pick {
+            background: var(--accent);
+            color: #291706;
+            border-color: transparent;
+            font-weight: 650;
+        }
+        .panel {
+            padding: 20px 22px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+        }
+        .board {
+            overflow: auto;
+            padding: 8px 0 14px;
+        }
+        #frets {
+            display: grid;
+            grid-template-columns: repeat(13,minmax(42px,1fr));
+            min-width: 560px;
+            align-items: center;
+        }
+        .numbers {
+            color: var(--muted);
+            text-align: center;
+            height: 24px;
+            font-size: 12px;
+        }
+        .fret {
+            position: relative;
+            isolation: isolate;
+            border: 0;
+            border-right: 2px solid #465054;
+            border-radius: 0;
+            height: 35px;
+            background: #1f2629;
+            padding: 0;
+            touch-action: manipulation;
+        }
+        .fret:before {
+            content: "";
+            position: absolute;
+            inset: 50% 0 auto;
+            height: var(--weight);
+            background: #8c979b;
+            z-index: -1;
+        }
+        .fret.open {
+            border-right: 4px solid #aeb9b6;
+            background: transparent;
+        }
+        .fret:hover:enabled {
+            background: #374144;
+        }
+        .fret span {
+            display: inline-grid;
+            place-items: center;
+            min-width: 28px;
+            height: 26px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: transparent;
+        }
+        .fret.open span,
+        .fret:hover span {
+            background: var(--base);
+            color: #f3f5f2;
+        }
+        .fret[aria-pressed=true] span {
+            background: var(--accent);
+            color: var(--base);
+            font-weight: bold;
+        }
+        .fret.mark {
+            background-color: #2a3235;
+        }
+        .actions {
+            justify-content: flex-start;
+            gap: 9px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1.24fr;
+            gap: 14px;
+            margin: 14px 0;
+        }
+        label.control {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+        output {
+            color: var(--accent);
+        }
+        input[type=range] {
+            width: 100%;
+            margin: 7px 0 0;
+            accent-color: var(--accent);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 174px;
+            background: #121719;
+            border-radius: 8px;
+            margin: 14px 0;
+        }
+        #status {
+            color: var(--green);
+        }
+        .file {
+            position: relative;
+            overflow: hidden;
+        }
+        .file input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+        }
+        #filename {
+            max-width: 230px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        #pedals {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(min(100%,275px),1fr));
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .pedal {
+            padding: 12px;
+            background: #151a1c;
+            border: 1px solid #3c4748;
+            border-radius: 10px;
+            min-width: 0;
+        }
+        .pedal .row {
+            gap: 4px;
+            flex-wrap: nowrap;
+        }
+        .pedal strong {
+            margin-right: auto;
+            font-size: 14px;
+        }
+        .pedal button,
+        .pedal .file,
+        .pedal select {
+            font-size: 13px;
+            padding: 6px 9px;
+        }
+        .pedal select {
+            width: 100%;
+            margin-top: 12px;
+        }
+        .pedal .power[aria-pressed=false] {
+            background: #1b3d30;
+            color: var(--green);
+            border-color: #3e725f;
+        }
+        .pedal .power[aria-pressed=true] {
+            color: var(--muted);
+        }
+        .handle {
+            cursor: grab;
+            color: var(--muted);
+            font-size: 20px;
+            line-height: 1;
+        }
+        .pedal.dragging {
+            opacity: .55;
+        }
+        .pedal .actions {
+            margin-top: 10px;
+        }
+        #instrument,
+        #drum,
+        #kit,
+        #profile {
+            max-width: 100%;
+            min-width: 0;
+        }
+        #ensemble {
+            margin-bottom: 14px;
+        }
+        #ensemble input[type=number] {
+            background: #272e31;
+            border: 1px solid #40494b;
+            color: inherit;
+            padding: 9px;
+            border-radius: 8px;
+            width: 72px;
+            font: inherit;
+        }
+        #ensemble label.control {
+            max-width: 330px;
+        }
+        #ensemble .actions {
+            margin-top: 12px;
+        }
+        #irStatus {
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+        #pedals + small {
+            display: block;
+            margin-top: 10px;
+        }
+        footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        @media (max-width:740px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .panel {
+                padding: 15px;
+            }
+            main {
+                padding-top: 15px;
+            }
+            .meta {
+                font-size: 12px;
+            }
+            .actions {
+                gap: 6px;
+            }
+            button,
+            select,
+            .file {
+                font-size: 14px;
+                padding: 9px;
+            }
+        }
+        </style>
+    </head>
+    <body>
+        <main>
+            <header>
+                <div class="brand">my<span>tabs</span> <small> &nbsp; / &nbsp; Laboratorio de audio</small></div>
+                <div class="meta">G027 &nbsp; · &nbsp; RUST / WASM</div>
+            </header>
+            <h1>Cuerdas y amplificación</h1>
+            <p>Escribe una nota MIDI por cuerda, de la primera a la última. Pulsa cualquier traste para tocar.</p>
+            <form class="actions" id="layout" style="margin-bottom:14px">
+<select id="preset" aria-label="Afinación">
+<option value="64 59 55 50 45 40">Guitarra · 6</option>
+<option value="64 59 55 50 45 38">Drop D · 6</option>
+<option value="64 59 55 50 45 40 35">Guitarra · 7</option>
+<option value="64 59 55 50 45 40 35 30">Guitarra · 8</option>
+<option value="64 64 59 59 55 67 50 62 45 57 40 52">Doce cuerdas</option>
+<option value="43 38 33 28">Bajo · 4</option>
+<option value="43 38 33 28 23">Bajo · 5</option>
+<option value="69 64 60 67">Ukelele · 4</option>
+<option value="">Personalizada</option>
+</select>
+<input id="tuning" aria-label="Notas MIDI" style="font:14px monospace;min-width:120px;flex:1;padding:11px;background:#1b2022;border:1px solid #40494b;border-radius:8px" value="64 59 55 50 45 40" required>
+<button>Aplicar</button><small id="count"></small></form>
+            <section class="panel">
+                <div class="row"><h2>Diapasón</h2><span id="note"></span></div>
+                <div class="board">
+                    <div id="frets"></div>
+                </div>
+                <div class="actions">
+<button id="pick">▶ Pulsar</button><button id="stop">■ Apagar</button>
+<select id="gesture" aria-label="Técnica">
+<option value="pick">Púa</option><option value="legato">Ligado</option><option value="slide">Slide</option>
+</select>
+<small id="tip">Cada cuerda puede sonar por separado.</small>
+                </div>
+            </section>
+            <div class="grid">
+                <section class="panel">
+                    <div class="row"><h2>Interpretación</h2><button id="reset">Restablecer</button></div>
+                    <div class="actions"><select id="profile" aria-label="Instrumento de cuerda"><option value="">G027 · DI original</option></select>
+<select id="coil" aria-label="Tipo de pastilla"><option value="0">Pastilla automática</option><option value="1">Bobina simple</option><option value="2">Humbucker</option></select></div>
+                    <label class="control">Mezcla hacia el mástil <output></output><input id="blend" type="range" min="0" max="100" value="50"></label>
+                    <label class="control">Fuerza de púa <output></output><input id="strength" type="range" min="5" max="100" value="75"></label>
+                    <label class="control">Pulsación desde el puente <output></output><input id="position" type="range" min="4" max="32" value="14.5" step=".5"></label>
+                    <label class="control">Pastilla desde el puente <output></output><input id="pickup" type="range" min="4" max="24" value="19" step=".5"></label>
+                    <label class="control">Palm mute <output></output><input id="palm" type="range" min="0" max="100" value="0"></label>
+                    <label class="control">Resonancia entre cuerdas <output></output><input id="resonance" type="range" min="0" max="100" value="30"></label>
+                </section>
+                <section class="panel">
+                    <div class="row"><h2>Espectro</h2><span class="meta" id="status" role="status">Listo para tocar</span></div>
+                    <canvas aria-label="Energía por frecuencia en tiempo real"></canvas>
+                    <div class="actions"><button id="a">A · Guitarra</button><button id="b" disabled>B · Referencia</button>
+<label class="file">Cargar audio<input id="ref" aria-label="Cargar referencia local" type="file" accept="audio/*"></label></div>
+                </section>
+            </div>
+            <section class="panel" style="margin-bottom:14px">
+                <div class="row"><h2>Cadena de sonido</h2><small>Arrastra los pedales o usa las flechas para cambiar el orden.</small></div>
+                <div id="pedals">
+                    <section class="pedal" data-id="6"><div class="row"><strong>Puerta de ruido</strong></div>
+<label class="control">Umbral<output></output><input id="gate" type="range" min="0" max="100" value="0"></label></section>
+                    <section class="pedal" data-id="0">
+                        <div class="row"><strong>Compresor</strong></div>
+                    </section>
+                    <section class="pedal" data-id="7"><div class="row"><strong>Overdrive</strong></div>
+<label class="control">Saturación<output></output><input id="pedal" type="range" min="0" max="100" value="0"></label></section>
+                    <section class="pedal" data-id="1"><div class="row"><strong>Amplificador</strong></div>
+<select id="amp" aria-label="Amplificador">
+<option value="1">Directa · DI</option><option value="2">Limpio</option><option value="3">Crunch</option>
+<option value="4">Alta ganancia</option><option value="5">Bajo</option><option value="6">Caja acústica</option>
+</select>
+<label class="control">Ganancia<output></output><input id="drive" type="range" min="0" max="100" value="50"></label></section>
+                    <section class="pedal" data-id="2"><div class="row"><strong>Tono</strong></div>
+<label class="control">Tono<output></output><input id="tone" type="range" min="0" max="100" value="50"></label>
+<label class="control">Graves<output></output><input id="bass" type="range" min="0" max="100" value="50"></label>
+<label class="control">Medios<output></output><input id="mid" type="range" min="0" max="100" value="50"></label>
+<label class="control">Agudos<output></output><input id="treble" type="range" min="0" max="100" value="50"></label></section>
+                    <section class="pedal" data-id="3">
+                        <div class="row"><strong>Pantalla</strong></div>
+                        <select id="cabinet" aria-label="Pantalla">
+                            <option value="0">Automática</option>
+                            <option value="1">Paramétrica</option>
+                            <option value="2">Celestion Vintage 30 · 4×12</option>
+                            <option value="3">Celestion Greenback · 4×12</option>
+                        </select>
+                        <div class="actions"><label class="file">Cargar IR (WAV)<input id="ir" type="file" accept=".wav,audio/wav" aria-label="Cargar respuesta de pantalla"></label>
+<small id="irStatus" role="status">Solo esta sesión</small></div>
+                    </section>
+                    <section class="pedal" data-id="8"><div class="row"><strong>Flanger</strong></div>
+<label class="control">Mezcla<output></output><input id="flanger" type="range" min="0" max="100" value="0"></label></section>
+                    <section class="pedal" data-id="4"><div class="row"><strong>Chorus</strong></div>
+<label class="control">Mezcla<output></output><input id="chorus" type="range" min="0" max="100" value="0"></label></section>
+                    <section class="pedal" data-id="5"><div class="row"><strong>Eco</strong></div>
+<label class="control">Mezcla<output></output><input id="delay" type="range" min="0" max="100" value="0"></label></section>
+                    <section class="pedal" data-id="9"><div class="row"><strong>Reverb</strong></div>
+<label class="control">Mezcla<output></output><input id="reverb" type="range" min="0" max="100" value="0"></label></section>
+                </div>
+                <small>La pantalla automática usa una IR con los amplificadores eléctricos. Los WAV locales se leen en mono, hasta 8192 muestras a 48 kHz desde el inicio de la señal.</small>
+            </section>
+            <section class="panel" id="ensemble">
+                <div class="row"><h2>Otros instrumentos</h2><small>Sin la cadena de guitarra</small></div>
+                <div class="actions">
+<select id="instrument" aria-label="Instrumento"><option value="drums">Batería y percusión</option></select>
+<select id="kit" aria-label="Kit de batería" hidden></select>
+<select id="drum" aria-label="Golpe" hidden></select>
+<label id="pitch">Nota MIDI <input type="number" id="key" min="0" max="127" value="60" required></label>
+<button id="audition">▶ Tocar</button><button id="stopEnsemble">■ Apagar</button>
+                </div>
+                <label class="control">Intensidad <output></output><input id="velocity" type="range" min="1" max="127" value="96"></label>
+            </section>
+            <footer><small id="filename">La referencia se procesa en tu equipo.</small><small>A y B se comparan con el mismo nivel RMS inicial. Usa una nota aislada.</small></footer>
+        </main>
+        <script type="module" src="lab.js"></script>
+    </body>
+</html>

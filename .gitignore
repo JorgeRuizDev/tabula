@@ -1,0 +1,15 @@
+.vscode
+.idea
+node_modules
+/data/
+/dist/
+/private/
+/*.exe
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+
+# Songs written by tests/e2e/fixtures/make.ts
+tests/e2e/.fixtures/

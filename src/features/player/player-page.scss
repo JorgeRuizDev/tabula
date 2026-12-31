@@ -1,0 +1,470 @@
+// The player page (PlayerPage.vue). Scoped to it: :deep() reaches into alphaTab and the children.
+.main {
+    --video-height: 200px;
+    position: relative;
+    width: 100%;
+    min-height: 100dvh;
+    padding-bottom: calc(var(--bar-height) + 20px);
+    overflow-wrap: anywhere;
+    color: var(--ink);
+}
+
+.main.editing {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(350px, 35vw, 520px);
+    grid-template-rows: auto minmax(0, 1fr);
+    background: var(--surface);
+
+    .score-area {
+        overflow: auto;
+        overscroll-behavior: contain;
+        min-width: 0;
+    }
+    .score-host {
+        position: relative;
+    }
+    .editor-header,
+    .editor-actions,
+    .editor-history,
+    .video-tools form,
+    .video-tools > div {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .editor-header {
+        grid-column: 1 / -1;
+        padding: 10px 14px;
+        background: var(--surface);
+        color: var(--ink);
+        border-bottom: 1px solid var(--edge);
+        strong {
+            flex: 1;
+            min-width: 75px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+    }
+    .editor-history {
+        padding-right: 12px;
+        margin-right: 6px;
+        border-right: 1px solid var(--edge);
+        .btn {
+            min-width: 38px;
+            padding-inline: 8px;
+        }
+    }
+    .editor-header.compact {
+        flex-wrap: nowrap;
+        padding: 4px 8px;
+        gap: 4px;
+        .editor-history,
+        .editor-actions > :not(.btn-primary) {
+            display: none;
+        }
+        .btn {
+            flex: none;
+            font-size: .85rem;
+            padding: 5px 8px;
+        }
+    }
+    .tool-selector {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+        padding: 0 8px;
+        border-bottom: 1px solid var(--line);
+        nav {
+            display: flex;
+            flex: 1;
+            min-width: 0;
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+        nav .btn {
+            flex: 1 0 auto;
+            padding: 9px 6px;
+            border: 0;
+            border-radius: 0;
+            border-bottom: 3px solid transparent;
+            font-size: .92rem;
+            color: var(--muted);
+            &[aria-pressed="true"] {
+                border-color: var(--accent);
+                color: var(--accent);
+                font-weight: 650;
+            }
+            &:hover {
+                background: var(--raised);
+            }
+        }
+    }
+    .versions {
+        position: relative;
+        summary {
+            list-style: none;
+        }
+        div {
+            display: grid;
+            gap: 6px;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            min-width: 200px;
+            max-height: 48dvh;
+            overflow: auto;
+            padding: 10px;
+            background: var(--raised);
+            border: 1px solid var(--edge);
+            z-index: 20;
+        }
+    }
+    .editor-panel {
+        min-width: 0;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid var(--edge);
+        background: var(--surface);
+        color: var(--ink);
+        .tile-dock {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: none;
+            background: var(--raised);
+            border-bottom: 1px solid var(--line);
+        }
+        :deep(iframe) {
+            width: min(100%, 356px);
+            height: 200px;
+        }
+        .player-container {
+            width: min(100%, 356px);
+        }
+    }
+    .video-speed,
+    .video-speed label {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+    }
+    .video-speed {
+        flex: none;
+        padding: 5px 8px;
+        flex-wrap: wrap;
+        background: var(--raised);
+        font-size: .9rem;
+        .btn {
+            flex: 0 1 36px;
+            min-width: 28px;
+            padding: 5px 0;
+        }
+        .form-select {
+            width: auto;
+        }
+        span {
+            color: var(--muted);
+        }
+    }
+    .video-tools {
+        padding: 12px;
+        summary {
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        form {
+            margin-bottom: 8px;
+        }
+        input,
+        select {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+    .editor-content {
+        overflow: auto;
+        min-height: 0;
+        flex: 1;
+    }
+    .editor-error {
+        color: #ffc46b;
+        padding: 10px 16px;
+    }
+    .resize-panel {
+        display: none;
+    }
+    @media (max-width: 740px), (orientation: portrait) and (max-width: 1024px) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(90px, 1fr) minmax(0, var(--panel-size));
+        .editor-header {
+            padding: 6px;
+            .btn {
+                font-size: .85rem;
+                padding: 5px 8px;
+            }
+            strong {
+                min-width: 0;
+            }
+        }
+        .editor-history {
+            gap: 3px;
+            margin-right: 0;
+            padding-right: 6px;
+        }
+        .editor-history .btn {
+            min-width: 32px;
+        }
+        .tool-selector nav .btn {
+            padding: 6px 4px;
+            font-size: .85rem;
+        }
+        .editor-actions {
+            gap: 4px;
+        }
+        .editor-panel {
+            border: 0;
+            border-top: 1px solid var(--edge);
+        }
+        .resize-panel {
+            display: block;
+            width: 100%;
+            height: 24px;
+            flex: none;
+            accent-color: var(--accent);
+        }
+        .video-tools {
+            padding: 4px 8px;
+            gap: 4px;
+        }
+        &:has(.has-video) {
+            grid-template-rows: auto minmax(90px, 1fr) clamp(535px, var(--panel-size), 78%);
+        }
+        .video-speed {
+            gap: 3px;
+            padding: 4px;
+        }
+        .video-speed .btn {
+            flex-basis: 31px;
+            min-width: 24px;
+        }
+        .editor-content {
+            overscroll-behavior: contain;
+        }
+    }
+}
+
+// The last lines can be read over the corner
+.with-corner {
+    padding-bottom: calc(var(--bar-height) + var(--dock-height) + 20px);
+}
+
+// Writing, the layers of the score (selection, its close button) stay under the writing bar
+.main.writing .score-host {
+    isolation: isolate;
+    // Room for the favorites of the writing bar, on the left side
+    margin-left: 52px;
+}
+
+// Over the score, so its size can change without moving it
+.song-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    // Under the rehearsal bar, whose panels can be as tall as the screen
+    z-index: 1002;
+    background: var(--canvas);
+
+    // Below the header, whatever its size
+    > .settings {
+        top: calc(100% + 6px);
+    }
+}
+
+.song-header.compact {
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 2px 12px #00000059;
+    animation: song-header-in .16s ease-out;
+
+    > .top-bar {
+        display: none;
+    }
+}
+
+// Writing, the bar sticks right under it: sliding in would show the page between both
+.song-header.compact.writing {
+    animation: none;
+}
+
+@keyframes song-header-in {
+    from {
+        transform: translateY(-100%);
+    }
+}
+
+.count-in-display {
+    position: fixed;
+    bottom: calc(var(--bar-height) + var(--center-bottom, 20px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1002;
+    padding: 10px 22px;
+    border-radius: 3px;
+    background-color: #141414;
+    color: white;
+    text-align: center;
+    max-width: 95vw;
+    pointer-events: none;
+
+    .beat {
+        display: inline-block;
+        min-width: 1.4em;
+        font-size: 44px;
+        font-weight: bold;
+        line-height: 1;
+
+        &.accent {
+            text-decoration: underline;
+        }
+    }
+
+    .bar,
+    .duration {
+        margin-left: 18px;
+    }
+}
+
+// On the side that the corner leaves free
+.notices {
+    position: fixed;
+    bottom: calc(var(--bar-height) + var(--notices-bottom, 16px));
+    left: var(--notices-left, 16px);
+    z-index: 1002;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: min(420px, calc(100vw - 32px));
+    pointer-events: none;
+
+    > * {
+        pointer-events: auto;
+    }
+}
+
+.click-notice,
+.media-problem {
+    padding: 10px 16px;
+    border-radius: 3px;
+    background-color: #141414;
+    color: white;
+}
+
+.media-problem {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border: 1px solid #d9a441;
+
+    span {
+        flex-basis: 100%;
+    }
+
+    .btn {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
+.follow-button {
+    --bs-btn-color: var(--canvas);
+    --bs-btn-bg: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-color: var(--canvas);
+    --bs-btn-hover-bg: var(--ink);
+    --bs-btn-hover-border-color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px 8px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+
+    svg {
+        color: var(--mark);
+        font-size: 1.1em;
+    }
+}
+
+/* It is not played or moved while it is heard */
+.video-frame.locked {
+    cursor: not-allowed;
+
+    :deep(iframe) {
+        pointer-events: none;
+    }
+}
+
+.listen-lock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(356px, 100vw);
+    padding: 6px 10px;
+    background: var(--surface);
+    border-top: 2px solid var(--accent);
+    font-size: .8rem;
+    white-space: normal;
+
+    button {
+        flex: none;
+        white-space: nowrap;
+    }
+}
+
+/* The tile of the video or the recording: the offset field, the player, and the notice while it is heard */
+.player-container {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    white-space: nowrap;
+
+    .player:not([hidden]) {
+        display: block;
+        width: min(356px, 100vw);
+        height: var(--video-height);
+    }
+    :deep(iframe) {
+        display: block;
+        max-width: 100vw;
+    }
+}
+
+.sync-offset {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface);
+    color: var(--ink);
+
+    input {
+        max-width: 100px;
+    }
+    // A phone has no room for it beside the video
+    @media (max-width: 680px) {
+        display: none;
+    }
+}

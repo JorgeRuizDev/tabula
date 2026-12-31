@@ -1,0 +1,26 @@
+// Types of the app and its browser tests, checked by vue-tsc in `deno task check`.
+// The unit tests, the tools and the crates are checked by Deno.
+{
+    "extends": "@vue/tsconfig/tsconfig.dom.json",
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker.ImportScripts"],
+        "moduleResolution": "bundler",
+        "allowImportingTsExtensions": true,
+        "resolveJsonModule": true,
+        "noEmit": true,
+        // Some pages are still plain JavaScript: they are imported, not checked
+        "allowJs": true,
+        "checkJs": false,
+        "skipLibCheck": true,
+        // As in `deno check`: an index into an array or a record is its element, not maybe undefined
+        "noUncheckedIndexedAccess": false,
+        "types": ["vite/client", "vite-plugin-pwa/client"],
+        "paths": {
+            "@/*": ["./src/*"]
+        }
+    },
+    "include": ["src/**/*.ts", "src/**/*.vue", "tests/e2e/**/*.ts"],
+    // A Deno script that makes the fixtures
+    "exclude": ["tests/e2e/fixtures/make.ts"]
+}

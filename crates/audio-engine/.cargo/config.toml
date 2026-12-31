@@ -1,0 +1,3 @@
+# Every browser since 2023 has it. In an older one the engine does not load and Tabula plays the sound font.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

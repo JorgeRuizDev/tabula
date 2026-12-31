@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 682 144" width="682" height="144" role="img" aria-label="Tabula">
+    <!-- A pick strikes a string that rings under TABULA (Archivo 800, 125 % wide, drawn as outlines; SIL OFL) -->
+    <style>
+        svg { --ink: #141414; --mark: #d2301c; }
+        @media (prefers-color-scheme: dark) {
+            svg { --ink: #f2f2f0; --mark: #f0563f; }
+        }
+        .pick { transform-origin: 42px 118px; animation: strike 6s ease-in-out infinite; }
+        .ghost { animation: fade 6s linear infinite; }
+        .still { display: none; }
+        @keyframes fade {
+            0%, 33% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+        /* Strikes, follows through and comes straight back to its pose on the string; winds up before the next */
+        @keyframes strike {
+            0% { transform: rotate(0); }
+            5% { transform: rotate(7deg); }
+            14%, 86% { transform: rotate(0); }
+            95% { transform: rotate(-11deg); }
+            100% { transform: rotate(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .pick { animation: none; }
+            .live { display: none; }
+            .still { display: inline; }
+        }
+    </style>
+    <g fill="none" style="stroke: var(--mark)" stroke-linecap="round">
+        <path stroke-width="8" d="M10 116H42" />
+        <g>
+            <path class="ghost" stroke-width="3.5" stroke-opacity=".4" d="M42 116Q356.0 90 670 116" />
+            <path class="ghost" stroke-width="3.5" stroke-opacity=".22" d="M42 116Q356.0 103 670 116M42 116Q356.0 129 670 116" />
+            <path class="live" stroke-width="8" d="M42 116Q356.0 116 670 116"><animate attributeName="d" values="M42 116Q356.0 116 670 116;M42 116Q356.0 151.1 670 116;M42 116Q356.0 84.8 670 116;M42 116Q356.0 144.6 670 116;M42 116Q356.0 91.3 670 116;M42 116Q356.0 138.1 670 116;M42 116Q356.0 97.8 670 116;M42 116Q356.0 131.6 670 116;M42 116Q356.0 104.3 670 116;M42 116Q356.0 124.32 670 116;M42 116Q356.0 110.8 670 116;M42 116Q356.0 118.6 670 116;M42 116Q356.0 116 670 116;M42 116Q356.0 116 670 116" keyTimes="0;0.03;0.06;0.09;0.12;0.15;0.19;0.23;0.28;0.33;0.39;0.46;0.54;1" dur="6s" repeatCount="indefinite" /></path><path class="still" stroke-width="8" d="M42 116Q356.0 116 670 116" />
+        </g>
+    </g>
+    <g style="fill: var(--mark)">
+        <rect x="3" y="109" width="14" height="14" rx="4" />
+        <rect x="663" y="109" width="14" height="14" rx="4" />
+    </g>
+    <g class="pick">
+        <g transform="translate(42 118) rotate(16) scale(.27) translate(-256 -464)">
+            <path fill="none" style="stroke: var(--ink)" stroke-width="18" d="M256 72C354 72 428 102 428 180C428 262 322 380 256 464C190 380 84 262 84 180C84 102 158 72 256 72Z" />
+            <path fill="none" style="stroke: var(--ink)" stroke-width="22" stroke-linecap="round" d="M144 156H368M186 316H326M144 236H368" />
+            <g style="fill: var(--ink)">
+                <rect x="164" y="126" width="60" height="60" rx="17" />
+                <rect x="198" y="286" width="60" height="60" rx="17" />
+            </g>
+            <rect x="266" y="200" width="72" height="72" rx="21" style="fill: var(--mark)" />
+        </g>
+    </g>
+    <path style="fill: var(--ink)" d="M155.8 94V39H124.6V21.8H208.5V39H177.2V94ZM211.6 94 247.1 21.8H270.8L306.3 94H283.2L277.7 82.4H239L233.6 94ZM246.2 66.8H270.6L264 52.1Q263.6 51.1 262.9 49.3Q262.1 47.5 261.3 45.5Q260.5 43.4 259.9 41.7Q259.2 39.9 258.9 39.1H258.1Q257.3 41 256.3 43.5Q255.3 46 254.4 48.4Q253.4 50.7 252.7 52.2ZM315.8 94V21.8H375.1Q381 21.8 385.7 24.1Q390.5 26.4 393.2 30.3Q396 34.3 396 39.6Q396 44.3 394.3 47.7Q392.6 51.1 389.8 53.1Q386.9 55.2 383.5 56.3V56.7Q387.5 57.5 390.8 59.7Q394 61.9 395.9 65.6Q397.8 69.2 397.8 74.5Q397.8 80.7 394.8 85.1Q391.9 89.4 386.8 91.7Q381.7 94 375.5 94ZM337.2 78.8H368.3Q371.7 78.8 373.8 77Q375.9 75.1 375.9 71.3Q375.9 69.3 375 67.8Q374.1 66.2 372.3 65.3Q370.6 64.4 368 64.4H337.2ZM337.2 50.3H366.6Q369 50.3 370.7 49.5Q372.3 48.6 373.2 47Q374.2 45.4 374.2 43.2Q374.2 40.1 372.1 38.3Q370 36.5 366.8 36.5H337.2ZM452.7 95.3Q438.4 95.3 429 91.1Q419.7 86.9 415.1 79Q410.4 71.1 410.4 60V21.8H431.8V59.1Q431.8 68.7 437.3 74Q442.7 79.4 452.7 79.4Q462.7 79.4 468.1 74Q473.5 68.7 473.5 59.1V21.8H494.9V60Q494.9 71.1 490.3 79Q485.7 86.9 476.3 91.1Q467 95.3 452.7 95.3ZM511.3 94V21.8H532.7V76.8H579V94ZM582.2 94 617.7 21.8H641.4L676.9 94H653.8L648.3 82.4H609.6L604.2 94ZM616.8 66.8H641.2L634.6 52.1Q634.2 51.1 633.5 49.3Q632.7 47.5 631.9 45.5Q631.1 43.4 630.5 41.7Q629.8 39.9 629.4 39.1H628.7Q627.9 41 626.9 43.5Q625.9 46 624.9 48.4Q624 50.7 623.3 52.2Z" />
+</svg>

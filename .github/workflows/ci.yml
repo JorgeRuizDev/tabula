@@ -1,0 +1,75 @@
+# Checks, unit tests and the browser tests of Tabula, in the three engines.
+# "Run workflow" may limit the browser tests to some files and repeat them, to chase a test that fails now and then.
+name: CI
+on:
+    push:
+        branches: [master]
+    pull_request:
+        branches: [master]
+    workflow_dispatch:
+        inputs:
+            specs:
+                description: Browser test files, such as tests/e2e/count-in.spec.ts (all if empty)
+                required: false
+            repeat:
+                description: Times each test runs
+                required: false
+                default: "1"
+
+jobs:
+    check:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v6
+            - uses: denoland/setup-deno@v2
+              with:
+                  deno-version: v2.x
+            - run: deno task install-deps
+            - run: deno task check
+            - run: deno task test
+            # What each page downloads to open, against tools/bundle-report.ts
+            - run: deno task build
+            - run: deno task budget
+
+    e2e:
+        needs: check
+        # Installing a browser once hung for hours
+        timeout-minutes: 30
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { os: ubuntu-latest, browser: chromium }
+                    - { os: ubuntu-latest, browser: firefox }
+                    - { os: macos-latest, browser: webkit }
+        runs-on: ${{ matrix.os }}
+        env:
+            # The YouTube player needs the real network
+            TABULA_SKIP_YOUTUBE: 1
+        steps:
+            - uses: actions/checkout@v6
+            - uses: denoland/setup-deno@v2
+              with:
+                  deno-version: v2.x
+            - run: deno task install-deps
+
+            - id: week
+              run: echo "key=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+            - name: Keep the browsers between runs
+              uses: actions/cache@v6
+              with:
+                  path: ${{ runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~/.cache/ms-playwright' }}
+                  key: browsers-${{ matrix.browser }}-${{ steps.week.outputs.key }}
+                  restore-keys: browsers-${{ matrix.browser }}-
+
+            - name: Install the browser
+              timeout-minutes: 10
+              run: deno run -A npm:@playwright/test install ${{ matrix.browser }}
+            # Mostly fonts, from apt: a slow mirror must not stop the tests
+            - name: Install what the browser needs from the system
+              timeout-minutes: 8
+              continue-on-error: true
+              run: deno run -A npm:@playwright/test install-deps ${{ matrix.browser }}
+
+            - name: Browser tests
+              run: deno run -A npm:@playwright/test test --project=${{ matrix.browser }} --repeat-each=${{ inputs.repeat || '1' }} ${{ inputs.specs }}

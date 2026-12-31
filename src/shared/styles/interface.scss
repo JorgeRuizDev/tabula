@@ -1,0 +1,264 @@
+// Same paper as the score: the setting of the color chooses it everywhere
+:root {
+    --band: #a9d6c3;
+    --dropzone-ink: 119, 119, 111;
+    --on-band: #141414;
+    --play: #d2301c;
+    --gutter: clamp(16px, 2.8vw, 40px);
+    --bs-body-bg: var(--canvas);
+    --bs-body-color: var(--ink);
+    --bs-secondary-color: var(--muted);
+    --bs-border-color: var(--line);
+    --bs-body-font-family: "Archivo Variable", "Noto Sans JP", "Segoe UI", system-ui, sans-serif;
+    --bs-body-font-size: 0.9375rem;
+    --bs-link-color: var(--ink);
+    --bs-link-hover-color: var(--accent);
+}
+
+:root[data-bs-theme="dark"] {
+    --canvas: #161616;
+    --surface: #1e1e1d;
+    --raised: #2b2b29;
+    --line: #3c3c3a;
+    --edge: #5a5a57;
+    --ink: #f2f2f0;
+    --muted: #a5a5a0;
+    --accent: #a9d6c3;
+    --soft-accent: #26352e;
+    --mark: #f0563f;
+    --danger: #ff9c8f;
+    --focus: #8cc9ff;
+}
+
+:root[data-bs-theme="light"] {
+    --canvas: #ffffff;
+    --surface: #ffffff;
+    --raised: #f1f1ee;
+    --line: #d4d4cf;
+    --edge: #77776f;
+    --ink: #141414;
+    --muted: #5c5c58;
+    --accent: #1f6b50;
+    --soft-accent: #dceee6;
+    --mark: #d2301c;
+    --danger: #b32512;
+    --focus: #0b62c4;
+}
+
+body {
+    min-height: 100dvh;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+}
+
+a,
+a:hover {
+    color: var(--ink);
+    text-decoration: none;
+    transition: color .15s;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-weight: 750;
+    font-stretch: 112%;
+    letter-spacing: -.015em;
+    overflow-wrap: anywhere;
+}
+
+h1 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+h2 {
+    font-size: 1.35rem;
+}
+h3,
+h4 {
+    font-size: 1.12rem;
+}
+
+:focus-visible {
+    outline: 3px solid var(--focus, #8cc9ff);
+    outline-offset: 3px;
+}
+
+.btn {
+    --bs-btn-font-size: .9rem;
+    --bs-btn-font-weight: 550;
+    --bs-btn-padding-x: 1rem;
+    --bs-btn-padding-y: .58rem;
+    --bs-btn-focus-box-shadow: none;
+    --bs-btn-border-radius: 3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.btn-sm {
+    --bs-btn-font-size: .82rem;
+    --bs-btn-padding-x: .65rem;
+    --bs-btn-padding-y: .4rem;
+}
+
+.btn-primary {
+    --bs-btn-color: var(--canvas);
+    --bs-btn-bg: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-color: var(--canvas);
+    --bs-btn-hover-bg: var(--muted);
+    --bs-btn-hover-border-color: var(--muted);
+    --bs-btn-active-color: var(--canvas);
+    --bs-btn-active-bg: var(--muted);
+    --bs-btn-active-border-color: var(--muted);
+    --bs-btn-disabled-color: var(--canvas);
+    --bs-btn-disabled-bg: var(--ink);
+    --bs-btn-disabled-border-color: var(--ink);
+}
+
+.btn-secondary,
+.btn-outline-secondary {
+    --bs-btn-color: var(--ink);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--edge);
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-bg: var(--raised);
+    --bs-btn-hover-border-color: var(--ink);
+    --bs-btn-active-color: var(--canvas);
+    --bs-btn-active-bg: var(--ink);
+    --bs-btn-active-border-color: var(--ink);
+    --bs-btn-disabled-color: var(--muted);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--line);
+}
+
+.btn-danger,
+.btn-outline-danger {
+    --bs-btn-color: var(--danger);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--danger);
+    --bs-btn-hover-color: var(--canvas);
+    --bs-btn-hover-bg: var(--danger);
+    --bs-btn-hover-border-color: var(--danger);
+    --bs-btn-active-color: var(--canvas);
+    --bs-btn-active-bg: var(--danger);
+    --bs-btn-active-border-color: var(--danger);
+    --bs-btn-disabled-color: var(--danger);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--danger);
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+    color: var(--ink);
+    background-color: var(--surface);
+    border-color: var(--edge);
+    border-radius: 3px;
+    min-width: 0;
+    font-size: .94rem;
+    padding-block: .62rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    color: var(--ink);
+    background-color: var(--surface);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+input[type="range"],
+input[type="checkbox"] {
+    accent-color: var(--accent);
+}
+summary {
+    cursor: pointer;
+}
+dialog {
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    max-width: min(94vw, 38rem);
+    max-height: 90dvh;
+    overflow-wrap: anywhere;
+    box-shadow: 0 12px 40px #0005;
+}
+
+dialog::backdrop {
+    background: #000a;
+}
+
+.my-container {
+    max-width: 860px;
+    padding: 8px var(--gutter) 32px;
+    overflow-wrap: anywhere;
+
+    .form-label {
+        color: var(--muted);
+        font-weight: 500;
+    }
+    .btn-group,
+    .d-flex {
+        flex-wrap: wrap;
+    }
+    .btn-group .active {
+        color: var(--accent);
+    }
+}
+
+.form-container {
+    margin: 0 auto;
+    padding: 8vh 16px 0;
+    max-width: 470px;
+
+    .form {
+        padding: clamp(22px, 5vw, 40px);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+}
+
+.my-container .dropzone {
+    .dropzone-wrapper {
+        --v3-dropzone--primary: var(--dropzone-ink);
+        --v3-dropzone--border: var(--dropzone-ink);
+        --v3-dropzone--description: var(--dropzone-ink);
+        height: auto;
+        min-height: 200px;
+        background-color: var(--canvas);
+        border-width: 1px;
+    }
+
+    .upload-mark {
+        font-size: 30px;
+        color: var(--accent);
+        margin-bottom: 12px;
+    }
+    .select-file {
+        border-radius: 3px;
+        background: var(--raised);
+        color: var(--ink);
+        font-size: .9rem;
+    }
+    .select-file:hover {
+        color: var(--accent);
+    }
+    .titles,
+    .description,
+    .select-file {
+        font-family: var(--bs-body-font-family);
+    }
+    .titles {
+        font-weight: 600;
+    }
+    .img-remove {
+        opacity: 1;
+        visibility: visible;
+    }
+}

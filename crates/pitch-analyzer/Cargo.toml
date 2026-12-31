@@ -1,0 +1,24 @@
+[package]
+name = "pitch-analyzer"
+version = "0.1.0"
+edition = "2021"
+license-file = "../../LICENSE"
+publish = false
+description = "Measures bends, vibrato and tremolo of already known notes. No dependencies."
+
+# Only an rlib: the WASM build asks for a cdylib on the command line (see README.md).
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# The synthetic tests crunch a lot of audio.
+[profile.test]
+opt-level = 2
+
+[lints.clippy]
+# `chunks_exact` reads better and compiles to the same
+chunks_exact_to_as_chunks = "allow"
