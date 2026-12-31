@@ -1,8 +1,10 @@
 # Tabula test songbook
 
-**15 original compositions and 54 files ready to import** · 38 GP and 16 GPC. The [file index](INDEX.md) has the links, the form of each song, the chords per bar, the guide patterns and the specific checks.
+**15 original compositions and 54 files ready to import** · 38 GP and 16 GPC, created by Tabula and GPT Astra 6.3. Every score carries that credit as its artist and composer. The [file index](INDEX.md) has the links, the form of each song, the chords per bar, the guide patterns and the specific checks.
 
-Open Tabula, drag a file onto the page and confirm **Import** and **Add to library**. Use a test folder or a separate browser profile if you want to keep your library clean. The scores are self-contained. The only audio outside the score is the backing track inside E01. To play, the numbered files are all you need.
+**On the development server** (`deno task dev`) the library adds the whole songbook on its own, under the **Songbook** folder, the first time each file is seen in that browser. A song you delete does not come back. To add them all again, remove `tabula.devSongbook` from the site's local storage and reload. A build leaves out both this step and the files.
+
+Elsewhere, open Tabula, drag a file onto the page and confirm **Import** and **Add to library**. The scores are self-contained. The only audio outside the score is the backing track inside E01. To play, the numbered files are all you need.
 
 ## A first pass in five minutes
 

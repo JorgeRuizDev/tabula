@@ -48,7 +48,7 @@ The visual design (color tokens, type, icons and components) is `specs/11-visual
 - For any other server the user will use, start it in the background and outside the browser pane, because the pane can stop it. Check that it answers before saying it's ready.
 - **After a build, restart the server that serves `dist`** (`deno task preview`). Otherwise it keeps serving the old `index.html` and you get "Expected a JavaScript module… MIME type text/html".
 - Stop **only the servers you started**, by their task or process id. If others are running, say so and don't kill them without permission.
-- The browser pane is a different profile, so the library is empty there. Import a file from `tests/e2e/fixtures` or from the test songs.
+- The browser pane is a different profile with its own library. On the dev server every browser gets the songbook of `tools/samples/songbook` on its own, once (`src/features/library/dev-songbook.ts`); the build and the e2e tests do not. For other files, import one from `tests/e2e/fixtures` or from the test songs.
 
 # Verifying
 
