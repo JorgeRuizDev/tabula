@@ -173,7 +173,10 @@ function rhythm(chord: string, row: string, steps: number, written: boolean) {
     });
 }
 
-export const artist = "Tabula · Songbook";
+/** Who wrote the songbook. Each score carries it as artist and as composer. */
+export const artist = "Tabula & GPT Astra 6.3";
+/** Title, artist and composer, the header of every score */
+export const header = (title: string) => '\\title "' + title + '" \\artist "' + artist + '" \\music "' + artist + '"';
 export function arrange(song: Song, written: boolean) {
     const book: StrumBook = { patterns: [], assignments: [] };
     const sections: { bar: number; label: string }[] = [];
@@ -199,11 +202,11 @@ export function arrange(song: Song, written: boolean) {
         else if (JSON.stringify(prior) !== JSON.stringify(parsed)) throw Error("Two patterns named " + name);
         changes.forEach((c, j) => {
             const index = pos + j;
-            const header = j === 0 ? [lastMeter !== meter ? "\\ts " + meter : "", '\\section "' + label + '"', tempo || !index ? "\\tempo " + (tempo ?? song.tempo) : ""].join(" ") + " " : "";
+            const start = j === 0 ? [lastMeter !== meter ? "\\ts " + meter : "", '\\section "' + label + '"', tempo || !index ? "\\tempo " + (tempo ?? song.tempo) : ""].join(" ") + " " : "";
             lastMeter = meter;
             chords.push(c);
             if (name !== "End") book.assignments.push({ track: 0, bar: index, pattern: id, status: "ok" });
-            tracks[0].push(header + rhythm(c, row, steps, written));
+            tracks[0].push(start + rhythm(c, row, steps, written));
             tracks[1].push(melody(lines[j], steps));
             tracks[2].push(beats(bass, steps, (s) => low(c, s, !!song.five)));
             const fill = drums.endsWith("!") && j === changes.length - 1;
@@ -218,6 +221,6 @@ export function arrange(song: Song, written: boolean) {
     });
     headers.push(kitHeader);
     const title = song.title + " · " + (written ? "Picking GP" : "Automatic");
-    const tex = ['\\title "' + title + '"', '\\artist "' + artist + '"', ...tracks.flatMap((bars, i) => [headers[i], bars.join(" | ")])].join("\n");
+    const tex = [header(title), ...tracks.flatMap((bars, i) => [headers[i], bars.join(" | ")])].join("\n");
     return { tex, book, sections, chords, tracks };
 }

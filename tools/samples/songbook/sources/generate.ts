@@ -2,7 +2,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
 import { check, checkSong, encode, guide, inspect } from "./checks.ts";
-import { arrange, artist, diagrams } from "./arrangement.ts";
+import { arrange, artist, diagrams, header } from "./arrangement.ts";
 import { first } from "./album-1.ts";
 import { second } from "./album-2.ts";
 import { labs, others } from "./others.ts";
@@ -209,7 +209,7 @@ for (const song of [...first, ...second]) {
 }
 doc.push("## Other arrangements", "", "These three pieces have a single GP version.", "");
 for (const s of others) {
-    const piece = gp(3, s.id, '\\title "' + s.title + '" \\artist "' + artist + '" ' + s.tex);
+    const piece = gp(3, s.id, header(s.title) + " " + s.tex);
     doc.push("### " + link(s.id.slice(0, 2) + " · " + s.title, piece.file), "", s.genre + " · " + piece.score.masterBars.length + " written bars", "", s.check, "");
     if (s.id === "15-hourglass") {
         const p = parsePattern("D->DU-U>D-", { id: "swing", name: "Clockwork", numerator: 4, denominator: 4, division: 8, strokes: [] });
@@ -246,7 +246,7 @@ const suite = {
     tex: headers.map((header, i) => header + "\n" + parts.flatMap((p) => p.tracks[i]).join(" | ")).join("\n"),
 };
 for (const s of [...labs, suite].sort((a, b) => a.id.localeCompare(b.id))) {
-    const piece = gp(5, s.id, '\\title "' + s.id.slice(0, 3) + " · " + s.title + '" \\artist "' + artist + '" ' + s.tex);
+    const piece = gp(5, s.id, header(s.id.slice(0, 3) + " · " + s.title) + " " + s.tex);
     doc.push("### " + link(s.id.slice(0, 3) + " · " + s.title, piece.file), "", s.check, "");
 }
 const md = doc.join("\n");

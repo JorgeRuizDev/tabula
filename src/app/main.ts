@@ -17,6 +17,9 @@ startSync();
 createApp(App).use(router).component("FontAwesomeIcon", FontAwesomeIcon).mount("#app");
 startPwa(router);
 
+// The development server fills the library with the test songbook, once per browser
+if (import.meta.env.DEV) void import("../features/library/dev-songbook.ts").then(({ seedSongbook }) => seedSongbook());
+
 // alphaTab keeps its workers and audio across a hot update: the player starts again from a clean page
 if (import.meta.hot) {
     import.meta.hot.on("vite:afterUpdate", () => {

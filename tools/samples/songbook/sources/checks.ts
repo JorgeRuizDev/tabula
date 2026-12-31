@@ -4,6 +4,7 @@ import { scoreWarnings, validateScore } from "../../../../src/features/library/s
 import { readTextChords } from "../../../../src/features/player/chord-marks.ts";
 import { readAttacks, readFingering } from "../../../../src/features/strum/strum-score.ts";
 import { guideFor, type StrumBook } from "../../../../src/features/strum/strum.ts";
+import { artist } from "./arrangement.ts";
 
 delete (globalThis as { Window?: unknown }).Window;
 export const at = await import("@coderline/alphatab");
@@ -60,6 +61,7 @@ export function inspect(bytes: Uint8Array, id: string) {
     checkScoreFile(bytes, "gp");
     const score = at.importer.ScoreLoader.loadScoreFromBytes(bytes, settings);
     const counts = validateScore(score);
+    check(score.artist === artist && score.music === artist, "Missing credit");
     const warnings = scoreWarnings(score).filter((w) => w.includes("without destination"));
     check(!warnings.length, warnings.join());
     const bars = score.masterBars;
