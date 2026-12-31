@@ -1,0 +1,10 @@
+// Cloudflare Workers serves the static build; there is no Worker code.
+{
+    "name": "tabula",
+    "compatibility_date": "2026-12-01",
+    "assets": {
+        "directory": "./dist",
+        // The router uses history mode: unknown paths get index.html instead of a 404
+        "not_found_handling": "single-page-application"
+    }
+}

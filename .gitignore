@@ -13,3 +13,6 @@ playwright-report/
 
 # Songs written by tests/e2e/fixtures/make.ts
 tests/e2e/.fixtures/
+
+# Local state of wrangler (Cloudflare)
+.wrangler/
