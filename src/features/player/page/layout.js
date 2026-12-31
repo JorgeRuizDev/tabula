@@ -55,7 +55,8 @@ export const layoutMethods = {
 
     /** Going down compresses the header to what is used while playing; going back up brings all of it. */
     songScroll() {
-        if (this.editing) return;
+        // Beginner mode keeps the header small: the neck needs the height
+        if (this.editing || this.isBeginner) return;
         const top = Math.max(0, window.scrollY);
         const previous = this._songScrollTop ?? 0;
         if (Math.abs(top - previous) <= 3 && top > 0) return;
@@ -98,6 +99,7 @@ export const layoutMethods = {
             faster: () => this.stepTempo(1),
             slower: () => this.stepTempo(-1),
             follow: () => this.resumeFollow(),
+            beginner: () => this.isBeginner = !this.isBeginner,
             escape: () => {
                 if (this.chord) {
                     this.closeChord();

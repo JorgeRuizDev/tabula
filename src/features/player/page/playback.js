@@ -400,6 +400,11 @@ export const playbackWatch = {
         this.applyLevels();
         this.savePracticeValue("enableMetronome", isOn);
     },
+    isBeginner(isOn) {
+        this.compactSongHeader = isOn;
+        if (!this.api) return;
+        this.savePracticeValue("beginner", isOn);
+    },
     isLooping(isOn) {
         if (!this.api) return;
         this.applyLooping();

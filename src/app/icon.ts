@@ -32,6 +32,7 @@ import {
     faFolder,
     faForward,
     faForwardFast,
+    faGamepad,
     faGaugeSimple,
     faGear,
     faGrip,
@@ -70,7 +71,7 @@ import {
 const transport = [faPlay, faPause, faBackward, faBackwardFast, faBackwardStep, faForward, faForwardFast, faRepeat, faStopwatch, faGaugeSimple, faVolumeXmark, faHeadphones];
 const editing = [faPen, faTrash, faTrashCan, faClone, faRotate, faRotateLeft, faRotateRight, faClockRotateLeft, faWandMagicSparkles, faRulerHorizontal, faTableCells, faGrip, faHand, faHandPointUp];
 const navigation = [faArrowLeft, faArrowRightArrowLeft, faArrowRightFromBracket, faArrowRightToBracket, faArrowUpFromBracket, faChevronDown, faChevronLeft, faChevronRight, faChevronUp];
-const things = [faFile, faFileArrowUp, faFolder, faList, faMusic, faGuitar, faDrum, faMicrophone, faWaveSquare, faComment, faUser, faUsers, faClock, faSliders, faGear];
+const things = [faFile, faFileArrowUp, faFolder, faList, faMusic, faGuitar, faGamepad, faDrum, faMicrophone, faWaveSquare, faComment, faUser, faUsers, faClock, faSliders, faGear];
 const marks = [faCheck, faXmark, faPlus, faStar, faStarOutline, faMagnifyingGlass, faLocationCrosshairs, faCircleQuestion, faEllipsis, faEllipsisVertical];
 
 const ICONS = new Map<string, IconDefinition>(

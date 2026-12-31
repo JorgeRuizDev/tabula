@@ -371,6 +371,7 @@ export const scoreMethods = {
         this.countInSettings = readCountIn(this.practiceValue("enableCountIn", false), this.practiceValue("countIn", {}));
         this.transpose = this.practiceValue("transpose", 0);
         this.isLooping = !this.editing && this.practiceValue("isLooping", false);
+        this.isBeginner = !this.editing && !this.writing && this.practiceValue("beginner", false);
         // The editor plays the video at its own speed
         this.setSpeed(this.editing ? this.videoRate * 100 : this.practiceValue("speed", NORMAL_SPEED));
         this.scrollMode = this.scrollModeOf();

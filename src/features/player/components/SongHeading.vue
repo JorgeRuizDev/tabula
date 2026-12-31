@@ -17,8 +17,10 @@ defineProps<{
     ready: boolean;
     writing: boolean;
     settingsOpen: boolean;
+    /** Beginner mode (R78) is on */
+    beginner: boolean;
 }>();
-const emit = defineEmits<{ favorite: []; lists: []; edit: []; export: []; settings: [] }>();
+const emit = defineEmits<{ favorite: []; lists: []; edit: []; export: []; settings: []; beginner: [] }>();
 </script>
 
 <template>
@@ -37,6 +39,11 @@ const emit = defineEmits<{ favorite: []; lists: []; edit: []; export: []; settin
         <div v-if="ready" class="song-actions">
             <button type="button" :aria-pressed="!!song.fav" aria-label="Favorite" @click="emit('favorite')">
                 <FontAwesomeIcon :icon="[song.fav ? 'fas' : 'far', 'star']" /> <span>Favorite</span>
+            </button>
+            <!-- Also in the compact header: on a phone it is the way into the neck and out of it -->
+            <button v-if="!writing" type="button" :aria-pressed="beginner" aria-label="Beginner" title="Beginner mode: a fixed neck where the notes and chords come to you (B)"
+                @click="emit('beginner')">
+                <FontAwesomeIcon icon="gamepad" /> <span>Beginner</span>
             </button>
             <button type="button" class="secondary" aria-label="Lists" @click="emit('lists')"><FontAwesomeIcon icon="list" /> <span>Lists</span></button>
             <button type="button" class="secondary" aria-label="Sync and video" title="Edit the video, the sync with the score and the cues" @click="emit('edit')">
@@ -127,6 +134,12 @@ h2 {
 
 .compact-only {
     display: none;
+}
+
+.song-actions > [aria-label="Beginner"][aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
 }
 
 @media (max-width: 680px) {

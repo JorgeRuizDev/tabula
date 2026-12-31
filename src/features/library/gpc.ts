@@ -170,6 +170,8 @@ const guitarTone = z.object({
 
 const practice = z.object({
     isLooping: z.boolean().optional(),
+    /** Beginner mode (R78) */
+    beginner: z.boolean().optional(),
     range: z.object({ from: bar, to: bar, start: z.int().positive().optional(), end: z.int().positive().optional() })
         .refine((r) => r.from < r.to || (r.from === r.to && (r.start ?? 0) < (r.end ?? Infinity))).nullable().optional(),
     enableCountIn: z.boolean().optional(),

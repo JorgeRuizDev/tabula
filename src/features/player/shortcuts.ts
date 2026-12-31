@@ -19,6 +19,7 @@ export type ShortcutAction =
     | "faster"
     | "slower"
     | "follow"
+    | "beginner"
     | "configureSpeed"
     | "configureCountIn"
     | "configureMetronome"
@@ -66,6 +67,7 @@ export const SHORTCUT_HELP: { keys: string; label: string }[] = [
     { keys: settingsKeys.metronome, label: "Metronome settings" },
     { keys: "Right-click", label: "Settings of a control" },
     { keys: "F", label: "Go to the cursor and follow it" },
+    { keys: "B", label: "Beginner mode: the neck instead of the tab" },
     { keys: "Esc", label: "Cancel the count or close the panel" },
 ];
 
@@ -175,6 +177,8 @@ export function resolveShortcut(e: KeyLike): ShortcutAction | null {
             return "toggleMetronome";
         case "KeyF":
             return "follow";
+        case "KeyB":
+            return "beginner";
         default:
             return null;
     }

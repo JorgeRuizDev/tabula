@@ -133,6 +133,8 @@ export function pageState(page) {
         // --- Guides ---
         isStrumVisible: !!guides?.strum,
         isPitchVisible: !!guides?.pitch,
+        /** Beginner mode (R78): the neck instead of the tab. Kept with the practice of the song. */
+        isBeginner: false,
         // The line of cues starts hidden: they are heard
         isGuideVisible: false,
         shownCues: [],

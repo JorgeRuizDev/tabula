@@ -29,6 +29,7 @@ import CuePanel from "../cues/components/CuePanel.vue";
 import PlayingPanel from "../listen/components/PlayingPanel.vue";
 import StrumEditor from "../strum/components/StrumEditor.vue";
 import StrumGuide from "../strum/components/StrumGuide.vue";
+import BeginnerView from "../beginner/components/BeginnerView.vue";
 import ListenPanel from "../listen/components/ListenPanel.vue";
 import PitchGuide from "../pitch/components/PitchGuide.vue";
 import ExportDialog from "../library/components/ExportDialog.vue";
@@ -63,6 +64,7 @@ export default {
     // (`embeddedSync`), the guides and marks over the score, and the recordings of the musician (`clips`).
     components: {
         AudioSourceList,
+        BeginnerView,
         SongHeading,
         EditorSelection,
         EditorHelp,
@@ -109,6 +111,13 @@ export default {
             return this.editor?.draft.expression ?? this.tab.practice?.expression ?? [];
         },
 
+        /** What comes along the neck of Beginner mode, null while it is not shown */
+        beginnerLaneData() {
+            // A new score has other bars
+            void this.barCount;
+            return this.ready && this.isBeginner && !this.editing && !this.writing ? this.beginnerLane() : null;
+        },
+
         isGuideShown() {
             return this.isStrumVisible || this.isPitchVisible;
         },
@@ -118,8 +127,9 @@ export default {
             const guides = !this.editing && this.ready;
             return {
                 video: this.isVideo || (!this.editing && this.hasSyncOffset && this.currentAudio.startsWith("audio-")),
-                strum: guides && this.isStrumVisible,
-                chord: guides && this.isStrumVisible && this.isChordShown,
+                // Beginner mode shows the strokes and the chord itself
+                strum: guides && this.isStrumVisible && !this.isBeginner,
+                chord: guides && this.isStrumVisible && this.isChordShown && !this.isBeginner,
                 pitch: guides && this.isPitchVisible,
             };
         },
@@ -266,6 +276,10 @@ export default {
         },
     },
 
+    created() {
+        // What Listen made of each attack, for Beginner mode. Read at each frame, so not watched by Vue.
+        this.beginnerMarks = new Map();
+    },
     async mounted() {
         window.addEventListener("scroll", this.songScroll, { passive: true });
         this.observeSongHeader();
@@ -402,8 +416,8 @@ export default {
 <template>
     <div
         class="main rehearsal"
-        :class='{ editing, writing, light: setting.scoreColor === "light", "with-corner": dockHeight > 0 }'
-        :style="{ '--panel-size': panelHeight + '%', '--bar-height': `${barHeight}px`, '--dock-height': `${dockHeight}px`, '--notices-left': `${tileRoom.left}px`, '--notices-bottom': `${tileRoom.bottom}px`, '--center-bottom': `${tileRoom.center}px` }"
+        :class='{ editing, writing, light: setting.scoreColor === "light", "with-corner": dockHeight > 0, beginner: !!beginnerLaneData }'
+        :style="{ '--beginner-top': `${compactSongHeader ? compactSongHeaderHeight : songHeaderHeight}px`, '--panel-size': panelHeight + '%', '--bar-height': `${barHeight}px`, '--dock-height': `${dockHeight}px`, '--notices-left': `${tileRoom.left}px`, '--notices-bottom': `${tileRoom.bottom}px`, '--center-bottom': `${tileRoom.center}px` }"
     >
         <header ref="editorHeader" class="editor-header rehearsal-dark" :class="{ compact: compactHeader }" v-if="editing && editor">
             <button type="button" class="btn btn-secondary" aria-label="Back" @click="$router.push(`/tab/${tabID}`)">
@@ -444,7 +458,8 @@ export default {
         <div v-if="!editing" ref="songHeader" class="song-header" :class="{ compact: compactSongHeader, writing }">
             <TopBar is-song :library-path="libraryPath" :settings='panel === "settings"' @settings='setPanel(panel === "settings" ? null : "settings")' />
             <SongHeading :song="tab" :song-id="tabID" :library-path="libraryPath" :neighbors="neighbors" :key-signature="setting.showKeySignature ? keySignature : ''"
-                :compact="compactSongHeader" :ready="ready" :writing="writing" :settings-open="panel === 'settings'" @favorite="toggleFavorite()"
+                :compact="compactSongHeader" :ready="ready" :writing="writing" :settings-open="panel === 'settings'" :beginner="isBeginner" @beginner="isBeginner = !isBeginner"
+                @favorite="toggleFavorite()"
                 @lists="isChoosingLists = true" @edit="edit()" @export="openExport()" @settings="setPanel(panel === 'settings' ? null : 'settings')" />
             <SettingsPanel
                 v-if='panel === "settings" && ready'
@@ -480,6 +495,10 @@ export default {
             </div>
         </div>
 
+        <BeginnerView v-if="beginnerLaneData" :lane="beginnerLaneData" :track-name="tracks[selectedTrack]?.name ?? ''" :get-map="getBarMap" :get-tick="currentTick"
+            :get-rate="currentRate" :get-range="currentRange" :latency="audioLatency" :mark-of="beginnerMarkOf"
+            :listening='instrument.status !== "off"' :light='setting.scoreColor === "light"' :result="toolbarState.listenResult" @close="isBeginner = false" />
+
         <ChordPopover v-if="chord" :key="`${chord.bar} ${chord.tick}`" :name="chord.name" :fingering="chord.fingering" :button="chord.button" @close="closeChord()" />
 
         <div class="count-in-display" v-if="isWaitingForMedia" role="status">Waiting for the recording…</div>
@@ -512,7 +531,7 @@ export default {
                 <button type="button" class="btn btn-secondary" v-else @click="mediaProblem = null">Close</button>
             </div>
             <div class="click-notice" role="status" v-if="clickNotice && !isCountingIn">{{ clickNotice }}</div>
-            <button type="button" class="btn follow-button" v-if="!isFollowing" @mousedown.prevent @click="resumeFollow()"
+            <button type="button" class="btn follow-button" v-if="!isFollowing && !beginnerLaneData" @mousedown.prevent @click="resumeFollow()"
                 title="Follow the cursor (F)"><font-awesome-icon icon="location-crosshairs" /> Follow the cursor</button>
         </div>
 
