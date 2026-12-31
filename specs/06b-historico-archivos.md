@@ -84,7 +84,7 @@
 
 ### Nube
 
-- Tabla `song_history` en [supabase.sql](../backend/supabase.sql), con clave por propietario, arreglo y entrada. El propietario puede leer y añadir. Solo puede actualizar la nota y `purgedAt`, y este último nunca en la primera entrada ni en la actual.
+- Table `song_history` in [0002_song_history.sql](../supabase/migrations/0002_song_history.sql), keyed by owner, song and entry. The owner can read and add. It can only change the note and `purged_at` (never on the first entry nor on the current one), and the `context` and `cites` of a conflict branch, once. The column `songs.entry` points to the current entry: it is kept out of the manifest, so the manifest stays what the user edits.
 - Los archivos siguen en el contenedor privado `song-files`. La política de borrado de Storage rechaza un archivo citado por una entrada sin `purgedAt`. Esto protege también frente a una versión antigua de la aplicación abierta en otro dispositivo.
 - La eliminación definitiva se hace con una función de base de datos que comprueba el propietario y borra las entradas del arreglo. Después se retiran sus archivos.
 - Se entrega un script de actualización para proyectos de Supabase ya creados. Mientras no se ejecute, la aplicación conserva el histórico local, avisa de que falta actualizar la nube y no retira archivos de ella.
@@ -110,7 +110,7 @@ Una interrupción entre pasos puede dejar un archivo o una entrada subidos antes
 
 ## 6. Interfaz
 
-**Acceso.** Botón **Historial** en la [barra de ensayo](02-flujos.md#barra-de-ensayo) y en la configuración del arreglo.
+**Access.** A **History** button in the song header, next to Score and Details, as [02-flujos](02-flujos.md) asks, and a **File history** section in Tab file. Not in the rehearsal bar, which is already full.
 
 **Lista.** De la más reciente a la más antigua, con fecha y hora, origen, nombre del archivo, tamaño, dispositivo, nota y estado: actual, pendiente de subir o solo en la nube. Las ramas de un conflicto se señalan.
 

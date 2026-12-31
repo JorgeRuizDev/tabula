@@ -15,13 +15,13 @@ import { type DocumentSpec, type Files, GUEST, type StoredSong } from "../types.
 import { rememberAccount } from "./account.ts";
 import type { SyncProvider } from "./provider.ts";
 import { syncState } from "./state.ts";
+import { BUCKET, createHistorySync } from "./supabase-history.ts";
 
 export interface SupabaseConfig {
     url: string;
     publishableKey: string;
 }
 
-const BUCKET = "song-files";
 const PAGE = 100;
 /** After the last change, before sending it: changes in a row go together */
 const QUIET_MS = 1200;
@@ -33,6 +33,8 @@ interface Row {
     revision: string;
     created_at: string;
     manifest: unknown;
+    /** The current entry of the history; missing in a project without it, null if a version before it wrote */
+    entry?: string | null;
 }
 
 const messageOf = (error: unknown) => (error && typeof error === "object" && "message" in error ? String(error.message) : String(error));
@@ -45,6 +47,7 @@ export function createSupabaseSync<D>(library: LibraryRepository<D>, spec: Docum
     let timer: ReturnType<typeof setTimeout> | undefined;
     let again = false;
 
+    const history = createHistorySync(client, library, () => account);
     const filesOf = (song?: StoredSong<D>) => (song?.data ? spec.filesOf(song.data) : []);
     const pathOf = (song: StoredSong<D>, key: string) => [song.owner, song.id, key].join("/");
 
@@ -56,10 +59,10 @@ export function createSupabaseSync<D>(library: LibraryRepository<D>, spec: Docum
     /** The files of the server's version, taking the ones this browser already has */
     async function download(remote: StoredSong<D>, local?: StoredSong<D>): Promise<Files | undefined> {
         if (!remote.data) return undefined;
-        const cached = local?.data ? (await library.loadSong(remote.id)).files : new Map<string, Blob>();
         const files: Files = new Map();
         for (const entry of spec.filesOf(remote.data)) {
-            let blob = cached.get(entry.key);
+            // This browser may have it already, in the song or in its history
+            let blob = local ? await library.storedFile(remote.id, entry.key) ?? undefined : undefined;
             if (!blob) {
                 const { data, error } = await storage().download(pathOf(remote, entry.key));
                 if (error) throw error;
@@ -72,10 +75,21 @@ export function createSupabaseSync<D>(library: LibraryRepository<D>, spec: Docum
         return files;
     }
 
+    /**
+     * Files of the server's version that the new one no longer needs. The main file and what its
+     * context needs stay: the history may cite them, also that of another device (R71).
+     */
+    function obsoleteFiles(song: StoredSong<D>, remote?: StoredSong<D>): string[] {
+        if (!remote?.data) return [];
+        const after = new Set(filesOf(song).map(({ key }) => key));
+        const kept = new Set([spec.history.fileOf(remote.data).key, ...spec.history.filesOfContext(spec.history.contextOf(remote.data))]);
+        return filesOf(remote).filter(({ key }) => !after.has(key) && !kept.has(key)).map(({ key }) => pathOf(song, key));
+    }
+
     async function upload(song: StoredSong<D>, remote?: StoredSong<D>) {
         const before = new Set(filesOf(remote).map(({ key }) => key));
-        const after = new Set(filesOf(song).map(({ key }) => key));
         const added = filesOf(song).filter(({ key }) => !before.has(key));
+        const uploaded = new Set(before);
         if (added.length) {
             const snapshot = await library.loadSong(song.id);
             // Edited again meanwhile: the next pass sends that one
@@ -84,16 +98,19 @@ export function createSupabaseSync<D>(library: LibraryRepository<D>, spec: Docum
                 const { error } = await storage().upload(pathOf(song, key), snapshot.files.get(key)!, { contentType: "application/octet-stream" });
                 // The files never change: an earlier attempt may have sent this one already
                 if (error && !("statusCode" in error && String(error.statusCode) === "409")) throw error;
+                uploaded.add(key);
             }
         }
-        const row = { owner: account, id: song.id, revision: song.revision, created_at: song.createdAt, manifest: song.data };
+        // The entries before the song that names them
+        await history.push(song.id, uploaded);
+        const row = { owner: account, id: song.id, revision: song.revision, created_at: song.createdAt, manifest: song.data, ...(history.ready ? { entry: song.entry ?? null } : {}) };
         const table = client.from("songs");
         const result = remote ? await table.update(row).eq("owner", account).eq("id", song.id).eq("revision", remote.revision).select("id") : await table.insert(row).select("id");
         // Someone else wrote first: try again from what they wrote
         if (result.error?.code === "23505" || (!result.error && !result.data.length)) return schedule();
         if (result.error) throw result.error;
         await library.acknowledge(song);
-        const obsolete = filesOf(remote).filter(({ key }) => !after.has(key)).map(({ key }) => pathOf(song, key));
+        const obsolete = obsoleteFiles(song, remote);
         if (obsolete.length) {
             const { error } = await storage().remove(obsolete);
             if (error) throw error;
@@ -108,14 +125,21 @@ export function createSupabaseSync<D>(library: LibraryRepository<D>, spec: Docum
             base: row.revision,
             createdAt: row.created_at,
             data: row.manifest === null ? null : spec.parse(row.manifest),
+            entry: row.entry ?? undefined,
         };
         if (local?.revision === remote.revision) {
             if (local.base !== local.revision) await library.acknowledge(local);
+            // A note, a cleanup or a migration does not change the song
+            await history.push(local.id, new Set(filesOf(remote).map(({ key }) => key)));
         } else if (local && local.base === remote.revision) {
             await upload(local, remote);
         } else {
             const conflict = !!local && local.base !== local.revision;
+            // Its entries first, so that the song never points to one that is not here
+            await history.pull(remote.id);
             await library.applyRemote(remote, local, await download(remote, local), conflict);
+            // What this browser did meanwhile stays as a branch of the history
+            if (local) await history.push(remote.id, new Set(filesOf(remote).map(({ key }) => key)));
             // The copy of our changes is new: it goes up on the next pass
             if (conflict) schedule();
         }
@@ -130,13 +154,15 @@ export function createSupabaseSync<D>(library: LibraryRepository<D>, spec: Docum
         syncState.syncing = true;
         syncState.error = "";
         try {
+            const columns: string = (await history.check()) ? "id, revision, created_at, manifest, entry" : "id, revision, created_at, manifest";
             const local = new Map((await library.listSongs()).map((song) => [song.id, song]));
+            const purged = [...local.values()].filter((song) => song.purgePending).map(({ id }) => id);
             for (let after = "";;) {
-                let query = client.from("songs").select("id, revision, created_at, manifest").eq("owner", account).order("id").limit(PAGE);
+                let query = client.from("songs").select(columns).eq("owner", account).order("id").limit(PAGE);
                 if (after) query = query.gt("id", after);
                 const { data, error } = await query;
                 if (error) throw error;
-                for (const row of data as Row[]) {
+                for (const row of data as unknown as Row[]) {
                     after = row.id;
                     await reconcile(row, local.get(row.id));
                     local.delete(row.id);
@@ -145,6 +171,9 @@ export function createSupabaseSync<D>(library: LibraryRepository<D>, spec: Docum
             }
             // What the server has never seen
             for (const song of local.values()) await upload(song);
+            // Deleted for good here, once the server knows of the deletion; and what another device deleted for good
+            for (const id of purged) await history.purge(id);
+            await history.forgetPurged((await library.listTrash()).map(({ id }) => id));
         } catch (error) {
             syncState.error = messageOf(error);
         } finally {
@@ -221,6 +250,15 @@ export function createSupabaseSync<D>(library: LibraryRepository<D>, spec: Docum
             await refreshGuests();
             library.events.dispatchEvent(new Event("refresh"));
             schedule();
+        },
+
+        async pullHistory(song) {
+            if (account && (await history.check())) await history.pull(song);
+        },
+
+        async downloadState(song, entry) {
+            if (!account) throw new Error("This state is only in the cloud. Sign in to get it.");
+            return history.download(song, entry);
         },
     };
 }

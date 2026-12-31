@@ -9,6 +9,11 @@ export const syncState = reactive({
     email: "",
     syncing: false,
     error: "",
+    /**
+     * The project of the cloud has no history yet (supabase/migrations/0002_song_history.sql): this
+     * browser keeps it, and the sync removes no score from the cloud until it is there.
+     */
+    historyMissing: false,
     /** Songs of the guest of this browser that could go to the account */
     guests: [] as StoredSong<unknown>[],
 });

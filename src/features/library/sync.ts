@@ -3,7 +3,7 @@
 import { rememberAccount, rememberedAccount } from "@/data/sync/account.ts";
 import { noSync, type SignInMethod, type SyncProvider } from "@/data/sync/provider.ts";
 import { syncState } from "@/data/sync/state.ts";
-import { GUEST } from "@/data/types.ts";
+import { GUEST, type HistoryEntry } from "@/data/types.ts";
 import { computed } from "vue";
 import { library, loadSongSpec, type Song } from "./library.ts";
 
@@ -47,3 +47,5 @@ export const signIn = (method: SignInMethod) => provider.signIn(method).catch((e
 export const signOut = () => provider.signOut();
 export const syncNow = () => provider.syncNow();
 export const adoptGuests = (ids: string[]) => provider.adoptGuests(ids);
+export const pullHistory = (song: string) => provider.pullHistory(song);
+export const downloadState = (song: string, entry: HistoryEntry) => provider.downloadState(song, entry);

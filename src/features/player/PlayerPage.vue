@@ -24,6 +24,7 @@ import { neighbors, readOrder } from "../library/order.ts";
 import AudioSourceList from "./components/AudioSourceList.vue";
 import ChordPopover from "./components/ChordPopover.vue";
 import SongHeading from "./components/SongHeading.vue";
+import StateNotice from "./components/StateNotice.vue";
 import CueBanner from "../cues/components/CueBanner.vue";
 import CuePanel from "../cues/components/CuePanel.vue";
 import PlayingPanel from "../listen/components/PlayingPanel.vue";
@@ -55,6 +56,8 @@ import { pageState } from "./page/state.js";
 
 // Only /write opens the writer: it comes with the page when it is asked for
 const ScoreWriter = defineAsyncComponent(() => import("../writer/components/ScoreWriter.vue"));
+// The history of the score loads when it is opened (N15)
+const FileHistory = defineAsyncComponent(() => import("../library/components/FileHistory.vue"));
 
 export default {
     // Besides its data, the page keeps plain fields that Vue does not watch: alphaTab (`api`), the
@@ -64,6 +67,7 @@ export default {
     components: {
         AudioSourceList,
         SongHeading,
+        StateNotice,
         EditorSelection,
         EditorHelp,
         ChordPopover,
@@ -72,6 +76,7 @@ export default {
         CueBanner,
         CuePanel,
         ExportDialog,
+        FileHistory,
         FontAwesomeIcon,
         ListenPanel,
         ListsDialog,
@@ -316,9 +321,10 @@ export default {
         },
 
         async openSong() {
-            const local = await openLocal(this.tabID);
+            const local = this.readOnly ? await (await import("../library/file-history.ts")).openState(this.tabID, String(this.$route.params.entry)) : await openLocal(this.tabID);
             if (this._isLeaving) return local.dispose();
             ({ tab: this.tab, audioList: this.audioList, youtubeList: this.youtubeList, dispose: this.dispose, clips: this.clips } = local);
+            this.stateEntry = local.entry ?? null;
             if (this.editing) {
                 this.editor = new EditorSession(this.tabID, editableFields(this.tab));
                 this.section = editorSection(this.tabID, this.$route.query.section);
@@ -327,8 +333,8 @@ export default {
             }
             this.scoreURL = URL.createObjectURL(local.score);
             this.pendingRange = this.editing ? null : this.tab.practice.range;
-            await library.recordAccess(this.tabID);
-            this.openPlace = this.editing || this.writing ? null : readLastPractice(this.tabID)?.place ?? null;
+            if (!this.readOnly) await library.recordAccess(this.tabID);
+            this.openPlace = this.editing || this.writing || this.readOnly ? null : readLastPractice(this.tabID)?.place ?? null;
             await this.load(this.trackToOpen());
             window.addEventListener("keydown", this.onKey);
             window.addEventListener("pagehide", this.rememberPractice);
@@ -348,7 +354,7 @@ export default {
         },
         /** For the library to offer going on from here. */
         rememberPractice() {
-            if (this.editing || !this.ready || !this.api?.score) return;
+            if (this.editing || this.readOnly || !this.ready || !this.api?.score) return;
             try {
                 const map = this.getBarMap();
                 const range = this.isLooping ? this.api.playbackRange : null;
@@ -371,6 +377,7 @@ export default {
         },
 
         async toggleFavorite() {
+            if (this.readOnly) return;
             const fav = !this.tab.fav;
             try {
                 await library.editSong(this.tabID, (data) => data.fav = fav);
@@ -390,10 +397,39 @@ export default {
             const patch = JSON.parse(JSON.stringify(changes));
             if (Object.keys(patch).every((key) => JSON.stringify(this.tab.practice[key]) === JSON.stringify(patch[key]))) return;
             Object.assign(this.tab.practice, patch);
+            // An earlier state only plays: what changes stays on the page
+            if (this.readOnly) return;
             library.editSong(this.tabID, (data) => Object.assign(data.practice, patch)).catch(generalError);
         },
         practiceValue(key, fallback) {
             return this.tab.practice[key] ?? fallback;
+        },
+
+        /** Brings back the score that was just replaced, as a new state of its history */
+        async undoReplace() {
+            this.isUndoing = true;
+            try {
+                const { restoreState, restoredMessage } = await import("../library/file-history.ts");
+                notify({ type: "success", text: restoredMessage(await restoreState(this.tabID, this.replacedState)) });
+                // The score and everything that depends on it open again
+                location.replace(`/tab/${this.tabID}`);
+            } catch (error) {
+                generalError(error);
+            } finally {
+                this.isUndoing = false;
+            }
+        },
+        /** After a restoration from the history, the score and what depends on it open again */
+        reopenSong() {
+            location.replace(this.readOnly ? `/tab/${this.tabID}` : location.pathname);
+        },
+        /** "31 Dec 2026, 18:02" */
+        formatDate(iso) {
+            return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+        },
+        dismissReplaced() {
+            this.replacedState = "";
+            history.replaceState({ ...history.state, replaced: undefined }, "");
         },
     },
 };
@@ -444,8 +480,10 @@ export default {
         <div v-if="!editing" ref="songHeader" class="song-header" :class="{ compact: compactSongHeader, writing }">
             <TopBar is-song :library-path="libraryPath" :settings='panel === "settings"' @settings='setPanel(panel === "settings" ? null : "settings")' />
             <SongHeading :song="tab" :song-id="tabID" :library-path="libraryPath" :neighbors="neighbors" :key-signature="setting.showKeySignature ? keySignature : ''"
-                :compact="compactSongHeader" :ready="ready" :writing="writing" :settings-open="panel === 'settings'" @favorite="toggleFavorite()"
-                @lists="isChoosingLists = true" @edit="edit()" @export="openExport()" @settings="setPanel(panel === 'settings' ? null : 'settings')" />
+                :compact="compactSongHeader" :ready="ready" :writing="writing" :settings-open="panel === 'settings'" :read-only="readOnly" @favorite="toggleFavorite()"
+                @lists="isChoosingLists = true" @edit="edit()" @export="openExport()" @settings="setPanel(panel === 'settings' ? null : 'settings')" @history="isHistoryOpen = true" />
+            <StateNotice v-if="ready" :listening="stateEntry && readOnly ? formatDate(stateEntry.createdAt) : ''" :replaced="!readOnly && !!replacedState" :busy="isUndoing"
+                @back="$router.push(`/tab/${tabID}`)" @undo="undoReplace()" @dismiss="dismissReplaced()" />
             <SettingsPanel
                 v-if='panel === "settings" && ready'
                 :setting="setting"
@@ -495,6 +533,7 @@ export default {
         </div>
 
         <ExportDialog v-if="isExporting" :id="tabID" @close="isExporting = false" />
+        <FileHistory v-if="isHistoryOpen" :id="tabID" :title="tab.title" @close="isHistoryOpen = false" @restored="reopenSong()" />
 
         <CueBanner v-if="!editing && ready" :cues="shownCues" :tracks="tracks" :visible="isGuideVisible" />
 

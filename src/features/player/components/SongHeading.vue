@@ -17,8 +17,10 @@ defineProps<{
     ready: boolean;
     writing: boolean;
     settingsOpen: boolean;
+    /** An earlier state of the score, opened from its history: nothing of it can be changed */
+    readOnly?: boolean;
 }>();
-const emit = defineEmits<{ favorite: []; lists: []; edit: []; export: []; settings: [] }>();
+const emit = defineEmits<{ favorite: []; lists: []; edit: []; export: []; settings: []; history: [] }>();
 </script>
 
 <template>
@@ -34,7 +36,7 @@ const emit = defineEmits<{ favorite: []; lists: []; edit: []; export: []; settin
             </h2>
             <div v-if="keySignature" class="key-signature badge bg-secondary">{{ keySignature }}</div>
         </div>
-        <div v-if="ready" class="song-actions">
+        <div v-if="ready && !readOnly" class="song-actions">
             <button type="button" :aria-pressed="!!song.fav" aria-label="Favorite" @click="emit('favorite')">
                 <FontAwesomeIcon :icon="[song.fav ? 'fas' : 'far', 'star']" /> <span>Favorite</span>
             </button>
@@ -48,6 +50,9 @@ const emit = defineEmits<{ favorite: []; lists: []; edit: []; export: []; settin
             <router-link v-else class="secondary" :to="`/tab/${songId}/write`" aria-label="Score" title="Write notes and rhythm in the score file">
                 <FontAwesomeIcon icon="guitar" /> <span>Score</span>
             </router-link>
+            <button type="button" class="secondary" aria-label="File history" title="Every state of the score file: listen to one, download it or restore it" @click="emit('history')">
+                <FontAwesomeIcon icon="clock-rotate-left" /> <span>History</span>
+            </button>
             <router-link class="secondary" :to="`/tab/${songId}/edit/info`" title="Title, artist, arrangement and the other details">Details</router-link>
             <button type="button" class="secondary" aria-label="Export" @click="emit('export')"><FontAwesomeIcon icon="arrow-up-from-bracket" /> <span>Export</span></button>
             <router-link v-if="neighbors.previous" :to="`/tab/${neighbors.previous}`" aria-label="Previous song">

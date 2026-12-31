@@ -106,6 +106,8 @@ test("selective account sync and playback while Supabase is unavailable", async 
         row = request.postDataJSON();
         await route.fulfill({ json: [{ id: row!.id }] });
     });
+    // A project made before the file history (R71): the sync goes on without it
+    await page.route("**/rest/v1/song_history**", (route) => route.fulfill({ status: 404, json: { code: "PGRST205", message: "Could not find the table" } }));
     await page.route("**/storage/v1/object/song-files/**", (route) => {
         uploads++;
         return route.fulfill({ json: { Key: route.request().url() } });
@@ -117,6 +119,7 @@ test("selective account sync and playback while Supabase is unavailable", async 
     await page.getByRole("button", { name: "Move and sync (1)" }).click();
     await expect.poll(() => uploads).toBe(1);
     await expect.poll(() => row?.owner).toBe(owner);
+    await expect(page.getByText("The cloud project needs an update for the file history")).toBeVisible();
     await expect(page.getByRole("button", { name: "Upload local songs (1)" })).toBeVisible();
     await page.locator(".home-col-tablist .fav-btn").click();
     await expect.poll(() => row?.manifest?.fav).toBe(true);
@@ -139,6 +142,7 @@ test("selective account sync and playback while Supabase is unavailable", async 
     await browserLibrary(other, true);
     await other.addInitScript((session) => localStorage.setItem("sb-127-auth-token", JSON.stringify(session)), session);
     await other.route("**/rest/v1/songs**", (route) => route.fulfill({ json: [row] }));
+    await other.route("**/rest/v1/song_history**", (route) => route.fulfill({ status: 404, json: { code: "PGRST205", message: "Could not find the table" } }));
     await other.route("**/storage/v1/object/**", (route) => route.fulfill({ body: score, contentType: "application/octet-stream" }));
     await other.goto("/");
     await expect(other.locator(".home-col-tablist .fav-active")).toBeVisible();
@@ -146,7 +150,8 @@ test("selective account sync and playback while Supabase is unavailable", async 
     await other.waitForFunction(() => window.api?.player?.isReadyForPlayback);
     await other.close();
 
-    // The test deliberately returns HTTP 503 to exercise the cached library.
+    // The test deliberately returns HTTP 503 to exercise the cached library. The client retries it for a few seconds.
+    test.slow();
     test.info().annotations.push({ type: "expect-errors" });
     available = false;
     await page.reload();

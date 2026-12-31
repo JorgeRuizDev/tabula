@@ -178,8 +178,10 @@ function remove(entry: Entry) {
     if (confirm(question)) run(`Could not delete “${nameOf(entry)}”.`, () => library.deleteSong(entry.id), "Moved to the trash");
 }
 
-function purge(entry: Entry) {
-    if (confirm(`Delete “${nameOf(entry)}” and its audio permanently? This cannot be undone.`)) {
+async function purge(entry: Entry) {
+    const states = (await library.listEntries(entry.id)).length;
+    const history = states ? `, its audio and ${states === 1 ? "1 state" : `${states} states`} of its file history` : " and its audio";
+    if (confirm(`Delete “${nameOf(entry)}”${history} permanently${syncState.connected ? ", also in the cloud" : ""}? This cannot be undone.`)) {
         run(`Could not delete “${nameOf(entry)}”.`, () => library.purgeSongs([entry.id]));
     }
 }

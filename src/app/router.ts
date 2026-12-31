@@ -29,11 +29,13 @@ const songPages: RouteRecordRaw[] = [
     { name: "editor", path: "/tab/:id/edit", component: Player, meta: fullScreen },
     { name: "writer", path: "/tab/:id/write", component: Player, meta: fullScreen },
     ...["info", "audio", "tab-file"].map((part) => ({ path: `/tab/:id/edit/${part}`, component: SongDetails })),
+    // An earlier state of the score, only to listen to it (R71)
+    { name: "tabState", path: "/tab/:id/history/:entry", component: Player, meta: fullScreen },
     { name: "tab", path: "/tab/:id/:slug?", component: Player, meta: fullScreen },
 ];
 
 /** These pages name the window after their song */
-const titledBySong = new Set(["tab", "editor", "writer"]);
+const titledBySong = new Set(["tab", "tabState", "editor", "writer"]);
 
 export const router = createRouter({
     history: createWebHistory(),
@@ -57,6 +59,6 @@ export const router = createRouter({
 });
 
 router.afterEach((to) => {
-    applyTheme(to.name === "tab" || to.name === "editor");
+    applyTheme(to.name === "tab" || to.name === "tabState" || to.name === "editor");
     if (!titledBySong.has(String(to.name))) document.title = APP_NAME;
 });

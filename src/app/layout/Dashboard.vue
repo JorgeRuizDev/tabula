@@ -7,7 +7,7 @@ import TopBar from "./TopBar.vue";
 const route = useRoute();
 const showProviders = ref(false);
 // The player has its own bar
-const isSongPage = () => route.name === "tab" || route.name === "editor";
+const isSongPage = () => route.name === "tab" || route.name === "tabState" || route.name === "editor";
 
 watch(() => route.fullPath, () => (showProviders.value = false));
 </script>
@@ -31,6 +31,9 @@ watch(() => route.fullPath, () => (showProviders.value = false));
         </TopBar>
 
         <div v-if="syncState.error && !isSongPage()" class="alert alert-warning" role="alert">{{ syncState.error }}</div>
+        <div v-else-if="syncState.historyMissing && !isSongPage()" class="alert alert-info" role="status">
+            The cloud project needs an update for the file history (supabase/migrations/0002_song_history.sql). Until then, earlier scores are kept only in this browser.
+        </div>
         <router-view />
     </div>
 </template>

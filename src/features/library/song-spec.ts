@@ -3,6 +3,7 @@
 import type { DocumentSpec } from "@/data/types.ts";
 import { checkScoreFile, extensionOf, filesOf, mediaType } from "./formats.ts";
 import { type Manifest, manifest } from "./gpc.ts";
+import { scoreHistory } from "./score-history.ts";
 
 export const songSpec: DocumentSpec<Manifest> = {
     parse: (value) => manifest.parse(value),
@@ -14,4 +15,5 @@ export const songSpec: DocumentSpec<Manifest> = {
         checkScoreFile(new Uint8Array(await score.arrayBuffer()), extensionOf(data.score.filename));
     },
     asConflictCopy: (data) => ({ ...data, title: data.title.slice(0, 500) + " (conflict)" }),
+    history: scoreHistory,
 };

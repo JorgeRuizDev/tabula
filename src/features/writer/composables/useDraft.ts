@@ -205,7 +205,7 @@ export function useDraft(o: {
         try {
             const file = new File([gpBytes(doc.score)], draftFilename());
             const target = copy ? await duplicateSong(id) : id;
-            const waiting = await replaceScore(target, file, await inspectScore(file));
+            const { pending: waiting } = await replaceScore(target, file, await inspectScore(file), "edited");
             await deleteDraft(draftKey(id, base.key));
             const extra = !waiting ? "" : waiting === 1 ? " 1 cue or pattern waits for a new place in rehearsal." : ` ${waiting} cues and patterns wait for a new place in rehearsal.`;
             if (copy) {

@@ -2,7 +2,7 @@
 
 [Especificación](../06b-historico-archivos.md) · [Plan por fases](../09-plan-fases.md#fase-6-bis) · [Estado del fork](../08-seguimiento.md)
 
-**Estado** · Aplazado el 27 de diciembre de 2026 para hacer antes la fase 7. Sin empezar. Hasta que se aplique, sustituir un archivo en la biblioteca del navegador no se puede deshacer.
+**Status** · Applied on 31 December 2026 in the branch `phase-6-bis-file-history`, not closed. Differences from this plan: the paths are those of the current tree (`src/data`, `src/features`, `supabase/migrations/0002_song_history.sql`, `tests/`); the current entry is the column `songs.entry`, out of the manifest; the history of a song in the trash stays under its account; recordings are not part of the history, only their sync marks. What is left is in [08-seguimiento](../08-seguimiento.md) (R71).
 
 ## Context
 

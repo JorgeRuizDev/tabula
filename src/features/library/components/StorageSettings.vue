@@ -8,6 +8,7 @@ import { library, type Song } from "../library.ts";
 import { clearHeard, heardBytes } from "../../sync/heard-cache.ts";
 import { clearSpeech, removeVoice, speechBytes, voiceBytes } from "../../voice/voice.ts";
 import { voices } from "../../voice/voice-list.ts";
+import { formatBytes } from "@/shared/bytes.ts";
 
 interface Row {
     name: string;
@@ -15,6 +16,8 @@ interface Row {
     bytes: number;
     /** Without it, the row only informs */
     clean?: { label: string; question: string; done: string; action: () => Promise<void> };
+    /** Where it is cleaned up, when it is chosen one by one */
+    link?: { label: string; to: string };
 }
 
 const rows = ref<Row[]>([]);
@@ -24,37 +27,37 @@ const isBusy = ref(true);
 const sizeOf = (songs: Song[]) => songs.flatMap(({ data }) => data ? filesOf(data) : []).reduce((sum, { size }) => sum + size, 0);
 const count = (n: number) => n === 1 ? "1 tab" : `${n} tabs`;
 
-function formatBytes(bytes: number): string {
-    const units = ["B", "KB", "MB", "GB"];
-    let unit = 0;
-    while (bytes >= 1000 && unit < units.length - 1) {
-        bytes /= 1000;
-        unit++;
-    }
-    return `${bytes.toFixed(unit < 2 || bytes >= 100 ? 0 : 1)} ${units[unit]}`;
-}
-
 async function measure() {
-    const [own, guests, trashed, speech, heard, estimate, ...models] = await Promise.all([
+    const [own, guests, trashed, speech, heard, estimate, history, ...models] = await Promise.all([
         library.listSongs(),
         syncState.connected ? library.listSongs("guest") : [],
         library.listTrash(),
         speechBytes(),
         heardBytes(),
         navigator.storage?.estimate(),
+        library.historyBytes(),
         ...voices.map(({ id }) => voiceBytes(id)),
     ]);
     const songs = [...own, ...guests].filter(({ data }) => data);
     const found: Row[] = [{ name: "Library", detail: `${count(songs.length)}, including audio and recordings`, bytes: sizeOf(songs) }];
+    // Earlier states of each score (R71): chosen one by one in the history of the song
+    for (const song of songs) {
+        const bytes = history.get(song.id);
+        if (!bytes) continue;
+        const name = [song.data!.title, song.data!.arrangement].filter(Boolean).join(" · ");
+        found.push({ name: "File history", detail: name, bytes, link: { label: "Review", to: `/tab/${song.id}/edit/tab-file` } });
+    }
     if (trashed.length) {
         const ids = trashed.map(({ id }) => id);
+        const states = (await Promise.all(ids.map((id) => library.listEntries(id)))).reduce((sum, entries) => sum + entries.length, 0);
         found.push({
             name: "Trash",
             detail: count(ids.length),
-            bytes: sizeOf(trashed),
+            bytes: sizeOf(trashed) + ids.reduce((sum, id) => sum + (history.get(id) ?? 0), 0),
             clean: {
                 label: "Empty trash",
-                question: `Delete ${count(ids.length)} in the trash and their audio permanently? This cannot be undone.`,
+                question: `Delete ${count(ids.length)} in the trash, their audio and ${states === 1 ? "1 state" : `${states} states`} of their file history permanently` +
+                    `${syncState.connected ? ", also in the cloud" : ""}? This cannot be undone.`,
                 done: "Trash emptied",
                 action: () => library.purgeSongs(ids),
             },
@@ -138,6 +141,7 @@ onMounted(() => run());
                 </div>
                 <span>{{ formatBytes(row.bytes) }}</span>
                 <button v-if="row.clean" type="button" class="btn btn-sm btn-danger" :disabled="isBusy" @click="run(row.clean)">{{ row.clean.label }}</button>
+                <router-link v-if="row.link" class="btn btn-sm btn-secondary" :to="row.link.to" :aria-label="`${row.link.label}: ${row.name}, ${row.detail}`">{{ row.link.label }}</router-link>
             </li>
         </ul>
         <p v-if="total" class="text-secondary">

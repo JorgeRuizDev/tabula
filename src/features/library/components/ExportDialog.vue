@@ -125,7 +125,7 @@ export default defineComponent({
             <h4>Export “{{ song.data.title }}”</h4>
             <p>{{ counts }}</p>
             <label class="choice"><input type="radio" class="form-check-input" value="gpc" v-model="format" />
-                <span>Project (.gpc)<small>Everything: score, recordings, settings, all the cues, the strumming patterns and the measured bends. It opens here.</small></span></label>
+                <span>Project (.gpc)<small>Everything: score, recordings, settings, all the cues, the strumming patterns and the measured bends. It opens here. Only the current score goes, not its file history.</small></span></label>
             <label class="choice inner" v-if='format === "gpc"'><input type="checkbox" class="form-check-input" v-model="hasCopy" />
                 <span>Include a copy for Guitar Pro<small>Inside the file, as exchange/score.gp. To take it out, open the .gpc as a ZIP file.</small></span></label>
             <label class="choice"><input type="radio" class="form-check-input" value="gp" v-model="format" />

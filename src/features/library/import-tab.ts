@@ -7,6 +7,8 @@ import type { Blank, CatalogTrack, Entry } from "./catalog.ts";
 import { type Cue, type CueCandidate, cueFromCandidate, MAX_CUES, newCandidates } from "../cues/cues.ts";
 import type { CueLayout, CueReport } from "../cues/cue-score.ts";
 import { type BarSignature, followScore } from "../player/score-change.ts";
+import { sha256 } from "@/data/history.ts";
+import type { HistoryEntry } from "@/data/types.ts";
 
 export interface ImportedTab {
     id: string;
@@ -71,25 +73,40 @@ export async function inspectTab(file: File, replacing = false, metadata?: { tit
     });
 }
 
+export interface Replaced {
+    /** Cues and strumming patterns that wait for a new place */
+    pending: number;
+    /** The new state in the history, or null if the file was the same and nothing changed */
+    entry: HistoryEntry | null;
+    /** The state it replaced, to undo it */
+    previous: string;
+}
+
 /**
- * Put another score in a song of this browser. What was tied to bars that may be others waits for a new place.
- * @returns How many cues and strumming patterns wait
+ * Put another score in a song of this browser. The previous one stays in its history (R71). What was
+ * tied to bars that may be others waits for a new place.
+ * @param origin "edited" when the writer saves its draft
  */
-export async function replaceScore(id: string, file: File, inspected: Inspection): Promise<number> {
+export async function replaceScore(id: string, file: File, inspected: Inspection, origin: "replaced" | "edited" = "replaced"): Promise<Replaced> {
+    const { current } = await library.loadHistory(id);
     const { data: old, files: oldFiles } = await library.loadSong(id);
-    const before = await inspectScore(new File([oldFiles.get(old.score.key)!], old.score.filename));
+    const [before, digest] = await Promise.all([inspectScore(new File([oldFiles.get(old.score.key)!], old.score.filename)), sha256(file)]);
     let pending = 0;
-    await library.editSong(id, (data, files) => {
-        if (data.score.key !== old.score.key) throw new Error("The score was replaced in another window. Reload and try again.");
-        files.delete(data.score.key);
-        data.score = { key: crypto.randomUUID(), filename: file.name, size: file.size };
-        files.set(data.score.key, file);
-        pending = followScore(data, { before: before.tracks, after: inspected.tracks }, { before: before.signatures, after: inspected.signatures });
-        setTracks(data, inspected);
-        data.practice.range = null;
-        data.practice.isLooping = false;
-    }, true);
-    return pending;
+    const entry = await library.changeFile(id, {
+        file,
+        filename: file.name,
+        sha256: digest,
+        origin,
+        from: current,
+        edit(data, _files, score) {
+            data.score = score;
+            pending = followScore(data, { before: before.tracks, after: inspected.tracks }, { before: before.signatures, after: inspected.signatures });
+            setTracks(data, inspected);
+            data.practice.range = null;
+            data.practice.isLooping = false;
+        },
+    });
+    return { pending, entry, previous: current };
 }
 
 /** Guitar Pro copy of a score with its cues, made without blocking the page. */
@@ -200,7 +217,7 @@ export async function importTabs(files: File[]): Promise<string | null> {
 }
 
 /** What a score says of its tracks, keeping the levels that the musician gave them */
-function setTracks(data: Manifest, score: { tracks: CatalogTrack[]; content: Manifest["content"] }): void {
+export function setTracks(data: Manifest, score: { tracks: CatalogTrack[]; content: Manifest["content"] }): void {
     const known = matchTracks(score.tracks, data.tracks ?? []);
     data.tracks = score.tracks.map((track) => ({ ...track, level: known.get(track)?.level }));
     data.content = score.content;

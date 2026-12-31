@@ -141,7 +141,7 @@ Avisos hablados y guía de rasgueo por compás que viajan con el proyecto.
 
 ### Fase 6 bis · Histórico de archivos
 
-**Aplazada el 27-12-2026**, con su [plan de aplicación](planes/fase-6-bis.md) preparado. Deshacer cualquier cambio de un archivo de Guitar Pro. Va antes del editor porque hoy sustituir un archivo borra el anterior, también en la nube. Las reglas, los datos, la sincronización y el orden de trabajo están en [06 bis](06b-historico-archivos.md).
+**Applied on 31-12-2026, not closed**, in the branch `phase-6-bis-file-history`. What is left to close it is in [08-seguimiento](08-seguimiento.md) (R71). Aplazada el 27-12-2026, con su [plan de aplicación](planes/fase-6-bis.md) preparado. Deshacer cualquier cambio de un archivo de Guitar Pro. Va antes del editor porque hoy sustituir un archivo borra el anterior, también en la nube. Las reglas, los datos, la sincronización y el orden de trabajo están en [06 bis](06b-historico-archivos.md).
 
 - **Completa:** R71 histórico del archivo, R72 almacenamiento en Ajustes, del que solo falta la limpieza del histórico.
 - **Avanza:** R37, consultar, escuchar y recuperar estados anteriores; R41, sustitución con respaldo en el navegador.
@@ -336,8 +336,8 @@ Se eligen una a una al terminar. No es un bloque.
 | R68 | Vista de ensayo | Imprescindible | Parcial | — | 3, revisión en 6 quater |
 | R69 | Guía de púa por compás | Deseable | Hecho | — | 6, revisión en 6 quater |
 | R70 | Patrones de rasgueo en .gpc | Deseable | Hecho | — | 6 |
-| R71 | Histórico del archivo | Imprescindible | Falta | — | 6 bis |
-| R72 | Almacenamiento en Ajustes | Deseable | Parcial | — | 6 bis |
+| R71 | Histórico del archivo | Imprescindible | Partial | — | 6 bis |
+| R72 | Almacenamiento en Ajustes | Deseable | Partial | — | 6 bis |
 | R73 | Exportación .gp sin pérdidas | Imprescindible | Falta | — | 6 ter |
 | R74 | Cursor animado | Imprescindible | Parcial | — | 6 quater |
 | R75 | Consulta rápida de acordes | Deseable | Hecho | — | 6 quater |

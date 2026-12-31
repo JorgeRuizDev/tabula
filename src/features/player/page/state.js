@@ -23,6 +23,14 @@ export function pageState(page) {
         tabID: route.params.id,
         /** Its record in the library: title, artist, practice, cues… */
         tab: {},
+        /** An earlier state of its score, opened only to listen to it (R71): nothing is saved */
+        readOnly: route.name === "tabState",
+        /** The entry of the history that is open, when `readOnly` */
+        stateEntry: null,
+        isHistoryOpen: false,
+        isUndoing: false,
+        /** The state that the score had before it was just replaced, to undo it. It comes in the state of the address. */
+        replacedState: typeof history.state?.replaced === "string" ? history.state.replaced : "",
         /** Where the page was opened from, and the songs on either side in that list */
         libraryPath: "/",
         neighbors: {},

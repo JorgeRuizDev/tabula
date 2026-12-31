@@ -38,7 +38,8 @@ The library works fully offline: the browser's copy is the only one the app read
 
 - `repository.ts`: what the app can do with the library. `indexeddb.ts` implements it.
 - `sync/`: optional. A sync makes the browser's copy match a server. It runs after the first page and never blocks it. Without settings, the sync is `noSync`. With `VITE_SUPABASE_URL` and
-  `VITE_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`), `supabase.ts` is loaded and the account menu appears. The schema is in `supabase/migrations`.
+  `VITE_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`), `supabase.ts` is loaded and the account menu appears. The schema is in `supabase/migrations`: run the files in order. A project created before the file history needs
+  `0002_song_history.sql`, which can be run more than once. Until then, earlier scores are kept only in the browser and the app says so.
 
 The sync compares the state of each song; there is no log of changes. Every edit gives a song a new `revision`. A song whose revision differs from the one the server last accepted is waiting to be
 sent. If two devices change the same song, the server's version is kept and the local one is saved as a copy marked "(conflict)".

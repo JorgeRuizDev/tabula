@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Details of a song that are not edited in the player: its names, its recordings and its score file.
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { formatBytes } from "@/shared/bytes.ts";
 import { useRoute, useRouter } from "vue-router";
 import { notify } from "@kyvg/vue3-notification";
 import Vue3Dropzone from "@jaxtheprime/vue3-dropzone";
@@ -44,6 +45,23 @@ async function load() {
 }
 
 onMounted(() => load().catch(generalError));
+
+// The history loads when it is opened (N15)
+const FileHistory = defineAsyncComponent(() => import("./components/FileHistory.vue"));
+const isHistoryOpen = ref(false);
+const historySummary = ref("");
+
+async function summarizeHistory() {
+    const [{ entries }, sizes] = await Promise.all([library.loadHistory(id), library.historyBytes()]);
+    historySummary.value = `${entries.length === 1 ? "1 state" : `${entries.length} states`} · ${formatBytes(sizes.get(id) ?? 0)} of earlier ones in this browser.`;
+}
+
+function closeHistory() {
+    isHistoryOpen.value = false;
+    summarizeHistory().catch(generalError);
+}
+
+watch(part, (value) => value === "tab-file" && summarizeHistory().catch(generalError), { immediate: true });
 onBeforeUnmount(() => dispose?.());
 
 const trackLabel = (track: CatalogTrack) => [track.name, family(track), track.tuning.length ? tuningLabel(track.tuning) : ""].filter(Boolean).join(" · ");
@@ -129,11 +147,16 @@ async function uploadScore() {
     try {
         const inspected = await inspectTab(file, true);
         if (!inspected) return;
-        const pending = await replaceScore(id, inspected.file, inspected);
+        const { pending, entry, previous } = await replaceScore(id, inspected.file, inspected);
+        if (!entry) {
+            notify({ type: "info", text: "That file is the same as the current one. Nothing changed." });
+            return;
+        }
         if (pending) {
             notify({ type: "warn", text: `${pending} cues or strumming patterns need a new place, because the bars changed. They are kept, without sounding, until you choose it.` });
         }
-        await router.push(`/tab/${id}`);
+        // The player offers to undo it (R71)
+        await router.push({ path: `/tab/${id}`, state: { replaced: previous } });
     } catch (error) {
         generalError(error);
     } finally {
@@ -238,7 +261,15 @@ const dropzoneError = (error: { type?: string }) => notify({ text: error.type ??
                 <template #description>Supports {{ scoreExtensionsText }}</template>
             </Vue3Dropzone>
             <button class="btn btn-primary w-100 mt-4" :disabled="isBusy" @click="uploadScore">{{ isBusy ? "Uploading..." : "Upload" }}</button>
+            <p class="text-secondary mt-2">The file it replaces stays in the file history, with its cues and patterns.</p>
+
+            <h2 class="mt-5 mb-3">File history</h2>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <span>{{ historySummary || "Every state of the score file: listen to one, download it or restore it." }}</span>
+                <button type="button" class="btn btn-secondary" @click="isHistoryOpen = true">Open file history</button>
+            </div>
         </section>
+        <FileHistory v-if="isHistoryOpen" :id="id" :title="song.title" @close="closeHistory()" @restored="load().catch(generalError)" />
     </div>
 </template>
 
