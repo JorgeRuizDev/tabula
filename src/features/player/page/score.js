@@ -149,8 +149,8 @@ export const scoreMethods = {
                 soundFont: "/soundfont/sonivox.sf3",
                 // It scrolls once playing. Opening, it would jump past the names of the song.
                 scrollMode: ScrollMode.Off,
-                // Under the compressed header
-                scrollOffsetY: -70,
+                // Under the header, whichever size it has (#31)
+                scrollOffsetY: this.scrollOffsetY(),
             },
             display: {
                 staveProfile: this.staveProfile(),

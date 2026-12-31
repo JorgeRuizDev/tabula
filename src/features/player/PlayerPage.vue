@@ -118,6 +118,11 @@ export default {
             return this.ready && this.isBeginner && !this.editing && !this.writing ? this.beginnerLane() : null;
         },
 
+        /** What the header of the song covers of the page right now */
+        shownSongHeaderHeight() {
+            return this.compactSongHeader ? this.compactSongHeaderHeight : this.songHeaderHeight;
+        },
+
         isGuideShown() {
             return this.isStrumVisible || this.isPitchVisible;
         },
@@ -417,7 +422,7 @@ export default {
     <div
         class="main rehearsal"
         :class='{ editing, writing, light: setting.scoreColor === "light", "with-corner": dockHeight > 0, beginner: !!beginnerLaneData }'
-        :style="{ '--beginner-top': `${compactSongHeader ? compactSongHeaderHeight : songHeaderHeight}px`, '--panel-size': panelHeight + '%', '--bar-height': `${barHeight}px`, '--dock-height': `${dockHeight}px`, '--notices-left': `${tileRoom.left}px`, '--notices-bottom': `${tileRoom.bottom}px`, '--center-bottom': `${tileRoom.center}px` }"
+        :style="{ '--beginner-top': `${shownSongHeaderHeight}px`, '--panel-size': panelHeight + '%', '--bar-height': `${barHeight}px`, '--dock-height': `${dockHeight}px`, '--notices-left': `${tileRoom.left}px`, '--notices-bottom': `${tileRoom.bottom}px`, '--center-bottom': `${tileRoom.center}px` }"
     >
         <header ref="editorHeader" class="editor-header rehearsal-dark" :class="{ compact: compactHeader }" v-if="editing && editor">
             <button type="button" class="btn btn-secondary" aria-label="Back" @click="$router.push(`/tab/${tabID}`)">
@@ -481,7 +486,7 @@ export default {
         </div>
 
         <ScoreWriter v-if="writing && ready && api" ref="writer" :api="api" :host="$refs.scoreHost" :song-id="tabID" :track="selectedTrack" :playing="playing"
-            :header-height="compactSongHeader ? compactSongHeaderHeight : songHeaderHeight"
+            :header-height="shownSongHeaderHeight"
             @render="writerRender" @track="writerTrack" @rehearse="rehearseDraft" />
 
         <div class="score-area" @scroll.passive="editorScroll">
