@@ -2,7 +2,7 @@
 
 [Issue #10](https://github.com/JorgeRuizDev/tabula/issues/10) · Design · [Index](README.md) · [Preview](previews/10.png) · [HTML](mocks.html#10)
 
-References · N01, N14, R66, N13 · #23.
+References · N01, N14, R66, N13.
 
 ## Goal
 

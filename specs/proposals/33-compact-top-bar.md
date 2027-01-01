@@ -2,7 +2,7 @@
 
 [Issue #33](https://github.com/JorgeRuizDev/tabula/issues/33) · Design · [Index](README.md) · [Preview](previews/33.png) · [HTML](mocks.html#33)
 
-References · N08, R68 · 02-flujos.md · TopBar.vue · #23.
+References · N08, R68 · 02-flujos.md · TopBar.vue.
 
 ## Goal
 

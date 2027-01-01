@@ -2,7 +2,7 @@
 
 [Issue #19](https://github.com/JorgeRuizDev/tabula/issues/19) · Design · [Index](README.md) · [Preview](previews/19.png) · [HTML](mocks.html#19)
 
-References · MA01–MA08 · N03, N16, R66 · #16, #24.
+References · MA01–MA08 · N03, N16, R66 · #16.
 
 ## Goal
 
@@ -27,4 +27,4 @@ Assign each event to one generator. Invalidate old scheduled events, silence ret
 
 ## Decision for review
 
-Choose a maximum recovery gap and an overload threshold using #24 measurements.
+Choose a maximum recovery gap and an overload threshold using large-score benchmark results.

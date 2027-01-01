@@ -1,22 +1,22 @@
 # Tabula backlog proposals
 
-Snapshot of open issues reviewed against local develop at `925b867`. Each draft describes a proposed behavior, acceptance checks and an open decision. The five validation protocols define targets for future runs.
+Snapshot of open issues reviewed against local develop at `925b867`. Each draft describes a proposed behavior, acceptance checks and an open decision.
 
 [Browse the visual proposals](mocks.html) · [Component catalog](../11-visual-design.html) · [Requirements](../03-requisitos.md) · [Acceptance criteria](../05-criterios-aceptacion.md) · [Implementation status](../08-seguimiento.md)
 
 ## Review order
 
 - Resolve the header options in #33 alongside #36 and #37. Check the combined space available for the score before implementation.
-- Agree on the shared analysis outcome in #40 before adding the Pitch entry point in #39. Use #22 to verify video timing and #20 to measure live input before extending feedback in #9.
+- Agree on the shared analysis outcome in #40 before adding the Pitch entry point in #39. Verify video timing and measure live input before extending feedback in #9.
 - Share musical naming across #26, #28 and #13 through #27. Establish chord provenance in #13 before consuming estimates in #12.
 - Verify #5, #6 and #25 in the local checkout.
-- Pair #19 with #24 for recovery limits and #10 with #23 for offline verification.
+- Use large-score benchmarks to set recovery limits for #19 and test #10 across browsers.
 
 ## Scope
 
-This review covers 34 of the 39 open issues. Four defect-only reports are outside its scope. [#35](https://github.com/JorgeRuizDev/tabula/issues/35) covers cursor reset, [#38](https://github.com/JorgeRuizDev/tabula/issues/38) covers Sync & Video selection and preview, [#41](https://github.com/JorgeRuizDev/tabula/issues/41) covers slowdown and [#42](https://github.com/JorgeRuizDev/tabula/issues/42) covers continued YouTube playback.
+This review covers 29 of the 39 open issues. Four defect-only reports are outside its scope. [#35](https://github.com/JorgeRuizDev/tabula/issues/35) covers cursor reset, [#38](https://github.com/JorgeRuizDev/tabula/issues/38) covers Sync & Video selection and preview, [#41](https://github.com/JorgeRuizDev/tabula/issues/41) covers slowdown and [#42](https://github.com/JorgeRuizDev/tabula/issues/42) covers continued YouTube playback.
 
-The separate assistant integration proposal remains in its GitHub issue. For #32 the draft covers the practice card. For #37 it covers compact video and technique labels. The chord clipping, Space focus and lyric alignment reports remain in their original issues. #39 covers the new Pitch entry point. Investigate any underlying analyzer fault separately. Closed issues are outside this snapshot.
+The assistant integration and five standalone validation protocols remain in their GitHub issues. For #32 the draft covers the practice card. For #37 it covers compact video and technique labels. The chord clipping, Space focus and lyric alignment reports remain in their original issues. #39 covers the new Pitch entry point. Investigate any underlying analyzer fault separately. Closed issues are outside this snapshot.
 
 Issue #43 opened during review and is included in this revision.
 
@@ -79,13 +79,3 @@ Each illustrated proposal includes a preview. The static mocks reuse the catalog
 | [#33](https://github.com/JorgeRuizDev/tabula/issues/33) | [Compact top bar](33-compact-top-bar.md) | Design | [Preview](previews/33.png) · [HTML](mocks.html#33) |
 | [#36](https://github.com/JorgeRuizDev/tabula/issues/36) | [Track selection](36-track-selection.md) | Design | [Preview](previews/36.png) · [HTML](mocks.html#36) |
 | [#43](https://github.com/JorgeRuizDev/tabula/issues/43) | [Public discovery and SEO](43-public-discovery-and-seo.md) | Design | [Preview](previews/43.png) · [HTML](mocks.html#43) |
-
-## Validation protocols
-
-| Issue | Proposal | Scope | Visual |
-| --- | --- | --- | --- |
-| [#20](https://github.com/JorgeRuizDev/tabula/issues/20) | [Microphone latency and accuracy](20-microphone-latency-and-accuracy.md) | Validation |  |
-| [#21](https://github.com/JorgeRuizDev/tabula/issues/21) | [Cursor alignment and loop drift](21-cursor-alignment-and-loop-drift.md) | Validation |  |
-| [#22](https://github.com/JorgeRuizDev/tabula/issues/22) | [Embedded video synchronization](22-embedded-video-synchronization.md) | Validation |  |
-| [#23](https://github.com/JorgeRuizDev/tabula/issues/23) | [Browser compatibility](23-browser-compatibility.md) | Validation |  |
-| [#24](https://github.com/JorgeRuizDev/tabula/issues/24) | [Large-score performance](24-large-score-performance.md) | Validation |  |
