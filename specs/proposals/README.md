@@ -14,9 +14,11 @@ Snapshot of open issues reviewed against local develop at `925b867`. Each draft 
 
 ## Scope
 
-The 38 open issues include four defect-only reports excluded here. [#35](https://github.com/JorgeRuizDev/tabula/issues/35) covers cursor reset, [#38](https://github.com/JorgeRuizDev/tabula/issues/38) covers Sync & Video selection and preview, [#41](https://github.com/JorgeRuizDev/tabula/issues/41) covers slowdown and [#42](https://github.com/JorgeRuizDev/tabula/issues/42) covers continued YouTube playback.
+The 39 open issues include four defect-only reports excluded here. [#35](https://github.com/JorgeRuizDev/tabula/issues/35) covers cursor reset, [#38](https://github.com/JorgeRuizDev/tabula/issues/38) covers Sync & Video selection and preview, [#41](https://github.com/JorgeRuizDev/tabula/issues/41) covers slowdown and [#42](https://github.com/JorgeRuizDev/tabula/issues/42) covers continued YouTube playback.
 
 For #32 the draft covers the practice card. For #37 it covers compact video and technique labels. The chord clipping, Space focus and lyric alignment reports remain in their original issues. #39 covers the new Pitch entry point. Investigate any underlying analyzer fault separately. Closed issues are outside this snapshot.
+
+Issue #43 opened during review and is included in this revision.
 
 ## Common checks
 
@@ -77,6 +79,7 @@ Each illustrated proposal includes a preview. The static mocks reuse the catalog
 | [#29](https://github.com/JorgeRuizDev/tabula/issues/29) | [Interface language](29-interface-language.md) | Design | [Preview](previews/29.png) · [HTML](mocks.html#29) |
 | [#33](https://github.com/JorgeRuizDev/tabula/issues/33) | [Compact top bar](33-compact-top-bar.md) | Design | [Preview](previews/33.png) · [HTML](mocks.html#33) |
 | [#36](https://github.com/JorgeRuizDev/tabula/issues/36) | [Track selection](36-track-selection.md) | Design | [Preview](previews/36.png) · [HTML](mocks.html#36) |
+| [#43](https://github.com/JorgeRuizDev/tabula/issues/43) | [Public discovery and SEO](43-public-discovery-and-seo.md) | Design | [Preview](previews/43.png) · [HTML](mocks.html#43) |
 
 ## Validation protocols
 
