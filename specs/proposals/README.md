@@ -9,14 +9,14 @@ Snapshot of open issues reviewed against local develop at `925b867`. Each draft 
 - Resolve the header options in #33 alongside #36 and #37. Check the combined space available for the score before implementation.
 - Agree on the shared analysis outcome in #40 before adding the Pitch entry point in #39. Use #22 to verify video timing and #20 to measure live input before extending feedback in #9.
 - Share musical naming across #26, #28 and #13 through #27. Establish chord provenance in #13 before consuming estimates in #12.
-- Verify #5, #6 and #25 in the local checkout. Use #2 and #34 to establish account ownership and revision rules before enabling remote writes in #4.
+- Verify #5, #6 and #25 in the local checkout.
 - Pair #19 with #24 for recovery limits and #10 with #23 for offline verification.
 
 ## Scope
 
-The 39 open issues include four defect-only reports excluded here. [#35](https://github.com/JorgeRuizDev/tabula/issues/35) covers cursor reset, [#38](https://github.com/JorgeRuizDev/tabula/issues/38) covers Sync & Video selection and preview, [#41](https://github.com/JorgeRuizDev/tabula/issues/41) covers slowdown and [#42](https://github.com/JorgeRuizDev/tabula/issues/42) covers continued YouTube playback.
+This review covers 34 of the 39 open issues. Four defect-only reports are outside its scope. [#35](https://github.com/JorgeRuizDev/tabula/issues/35) covers cursor reset, [#38](https://github.com/JorgeRuizDev/tabula/issues/38) covers Sync & Video selection and preview, [#41](https://github.com/JorgeRuizDev/tabula/issues/41) covers slowdown and [#42](https://github.com/JorgeRuizDev/tabula/issues/42) covers continued YouTube playback.
 
-For #32 the draft covers the practice card. For #37 it covers compact video and technique labels. The chord clipping, Space focus and lyric alignment reports remain in their original issues. #39 covers the new Pitch entry point. Investigate any underlying analyzer fault separately. Closed issues are outside this snapshot.
+The separate assistant integration proposal remains in its GitHub issue. For #32 the draft covers the practice card. For #37 it covers compact video and technique labels. The chord clipping, Space focus and lyric alignment reports remain in their original issues. #39 covers the new Pitch entry point. Investigate any underlying analyzer fault separately. Closed issues are outside this snapshot.
 
 Issue #43 opened during review and is included in this revision.
 
@@ -31,7 +31,6 @@ Each illustrated proposal includes a preview. The static mocks reuse the catalog
 | Issue | Proposal | Scope | Visual |
 | --- | --- | --- | --- |
 | [#2](https://github.com/JorgeRuizDev/tabula/issues/2) | [Private library sync](2-private-library-sync.md) | Design | [Preview](previews/2.png) · [HTML](mocks.html#2) |
-| [#4](https://github.com/JorgeRuizDev/tabula/issues/4) | [Assistant access through MCP](4-assistant-access-through-mcp.md) | Design | [Preview](previews/4.png) · [HTML](mocks.html#4) |
 | [#10](https://github.com/JorgeRuizDev/tabula/issues/10) | [Offline preparation](10-offline-preparation.md) | Design | [Preview](previews/10.png) · [HTML](mocks.html#10) |
 | [#25](https://github.com/JorgeRuizDev/tabula/issues/25) | [Named backing videos](25-named-backing-videos.md) | Verify existing work | [Preview](previews/25.png) · [HTML](mocks.html#25) |
 | [#32](https://github.com/JorgeRuizDev/tabula/issues/32) | [Keep practicing across library views](32-keep-practicing-across-library-views.md) | Feature portion | [Preview](previews/32.png) · [HTML](mocks.html#32) |
